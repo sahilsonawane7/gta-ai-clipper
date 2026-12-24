@@ -1,0 +1,332 @@
+# ===================================================================
+#  GTA 6 AI CLIPPER - SETTINGS
+#  Change a number, save the file, restart start-clipper.bat.
+#  Passwords / keys are NOT here. They live in the .env file.
+# ===================================================================
+
+[streamer]
+# the game is detected by itself at the start of each stream -> see [game_detect] and [games.*] at the bottom
+language = "Hindi"                   # what you speak on stream
+whisper_language = "hi"              # language code for the speech model
+caption_script = "roman"             # "roman" = bhai ye kya hua   |   "devanagari" = भाई ये क्या हुआ
+channel_url = "https://www.youtube.com/@YourChannel"
+handle = "@YourChannel"
+has_mic = false                      # false = gameplay-only stream (no voice): game-moment trigger ON,
+                                     # captions become short *ACTION* story tags written by Gemini
+title_style = "Curiosity hook in simple English, like: 'He did this to impress Lucia'"
+
+[capture]
+facecam_mode = "auto"               # auto = from OBS at every stream start, "on" / "off" = force
+mic_mode = "auto"
+mode = "youtube"                     # "youtube" = PS5 streams straight to YouTube, this PC records the live stream
+                                     # "obs"     = capture card + OBS Replay Buffer (best quality; switch when you have one)
+
+[youtube_capture]                    # only used when mode = "youtube"
+max_height = 1080                    # record the live stream at up to 720p (1080p was too slow to download on Wi-Fi while streaming - fell 13 min behind)
+segment_seconds = 4
+keep_seconds = 300                   # rolling buffer: last 5 minutes are kept
+latency_seconds = 10                 # how many seconds the YouTube stream is behind your TV (F9 / buttons use this)
+pc_hotkey = "F9"                     # press on this PC's keyboard = clip the last 50 s
+voice_check = true                   # a shout only counts if a human voice is really speaking (not an explosion)
+min_voice_share = 0.25               # ...for at least 25% of the loud moment
+
+[obs]
+host = "127.0.0.1"                   # OBS is on this PC
+port = 4455
+mic_input = ""                       # name of your mic in OBS (set during setup)
+game_input = ""                      # name of the game / capture-card audio in OBS
+facecam_source = ""                  # name of your webcam source in OBS ("" = no facecam yet)
+delete_obs_copy = true               # after copying a replay into data/raw, delete OBS's copy (saves disk)
+keep_replay_buffer_on = true         # if the Replay Buffer stops, switch it back on by itself
+
+[shout]                              # TRIGGER A - you shout
+over_normal_db = 13                  # fire when your voice is this many dB above your normal (10 = more clips, 15 = fewer)
+floor_db = -13                       # ...and never below this loudness
+talking_above_db = -30               # only seconds louder than this count as "talking" when learning your normal
+learn_minutes = 3                    # how far back to learn your normal speaking level
+min_loud_seconds = 1                 # how many whole seconds must be loud
+
+[chat]                               # TRIGGER B - chat explodes
+enabled = true
+bucket_seconds = 10
+spike_times_normal = 2.5             # bucket must be this many times the normal (median of last 3 min)
+spike_min_messages = 5
+normal_minutes = 3
+warmup_minutes = 5                   # ignore chat for the first 5 minutes of the stream (everyone says hi)
+delay_seconds = 12                   # chat is late: put the moment this many seconds BEFORE the spike
+max_msgs_per_person = 2              # one person spamming can't fake a spike
+hype_min_messages = 4                # "clip / lol / omg / 😂" messages in 10 s
+hype_min_share = 0.34                # ...and they must be at least a third of all messages
+hype_words = ["clip", "clip it", "clipit", "lol", "lmao", "omg", "haha", "hahaha", "xd", "wtf", "op", "😂", "🤣", "💀", "😭"]
+
+[game_trigger]                       # TRIGGER D - big game moments (used when has_mic = false)
+enabled = true
+over_normal_db = 5                   # a bang/crash this many dB louder (average loudness) than the normal game sound
+top_percent = 3                      # ...AND louder than 97% of the last 3 minutes (game audio is mixed loud and flat)
+floor_db = -30                       # ...and at least this loud
+min_loud_seconds = 1
+wasted_screen = true                 # the grey WASTED / BUSTED screen is a moment too
+cooldown_seconds = 60                # at most one game-moment clip per minute (Gemini still scores each one)
+
+[after_stream]                       # when your stream ends: download it and scan the whole thing
+enabled = true
+max_clips = 10                       # best moments the live clipper missed
+wait_for_vod_minutes = 180           # YouTube needs time to process the recording; keep trying this long
+
+[hotkey]                             # TRIGGER C - you press OBS "Save Replay"
+clip_seconds = 61
+
+[moment]
+merge_seconds = 40                   # two triggers within 40 s = one moment (score goes up)
+wait_after_seconds = 14              # wait for the reaction before saving the replay
+before_seconds = 38                  # clip = 38 s before the moment ...
+after_seconds = 14                   # ... + 14 s after it
+min_pause_seconds = 0.25             # start/end the clip on a pause at least this long
+tight_cut = true                     # Gemini picks the best part inside the moment (top Shorts are 14-25 s)
+tight_min_seconds = 12
+tight_max_seconds = 50
+keep_raw_days = 30
+
+[ai]
+model = ""                           # "" = pick the newest Flash model your key can use, by itself
+retry_minutes = [3, 6, 12, 20, 30]   # if Gemini is busy, try again after these waits
+trends_refresh_hours = 6             # how often to look at your Shorts and today's top GTA 6 Hindi Shorts
+
+[render]
+width = 1080
+height = 1920
+fps = 60
+loudness_lufs = -14
+encoder = "auto"                     # "auto" = NVIDIA GPU if present, otherwise CPU, "nvenc" = GPU, "cpu" = CPU only
+look = "reference"                   # "random" or a file name from the looks folder, e.g. "neon" / "reference"
+facecam_position = "top"             # facecam on: "top" = face top 44% + gameplay below, "bottom" = gameplay top + face below
+facecam_height = 0.44
+no_facecam_layout = "smart"          # no facecam: "smart" = Smart Crop (people/action, AI), "fill" = simple motion crop, "blur" = no crop
+                                     #             "blur" = gameplay strip in the middle over a blurred copy
+show_title = true                    # the video title as a heading at the top, the whole time
+show_captions = true                 # captions / story tags (switch on per clip in the editor)
+show_hook = true                     # big 2-3 word hook in the first second
+hook_seconds = 1.6                   # big 2-3 word hook at the start
+game_tag_seconds = 2
+words_per_caption = 1                # 1 = one big word at a time (like top GTA 6 Shorts), 2 or 3 = groups
+aspect = "9:16"                      # "9:16" (Shorts), "16:9" (wide) or "1:1" (square)
+resolution = 1080                    # export size, short side: 720, 1080, 1440 or 2160 (4K)
+codec = "h264"                       # "h264" (plays everywhere) or "hevc" (smaller files)
+bitrate = "auto"                     # "auto" = constant quality, or a number in Mbps, e.g. 16
+show_watermark = true                # your handle on the video
+watermark_text = "@YourChannel"
+
+[upload]
+auto_upload_min_score = 6            # not used any more
+max_mbps = 6                         # upload speed cap so the stream never loses internet
+max_auto_per_24h = 3
+full_stream_link = true              # put "Full stream: <link>" in the description
+auto_upload = false                  # not used any more: nothing uploads by itself, only your Upload / Schedule button
+privacy = "private"                  # for clips YOU upload (asks "Are you sure?" if not private). Automatic uploads are ALWAYS private
+title_template = "{title}"           # {title} {game} {handle}
+description_template = "{title}\n\n{hashtags}\n\nFull stream: {stream_link}\n\n{handle} - {channel}"
+
+[app]
+port = 8770
+open_browser = true                  # open the review page when the clipper starts
+
+[schedule]                           # "Make public at" (like YouTube Studio > Visibility > Schedule)
+timezone = "Asia/Kolkata"            # India (IST). All times you pick on the review page are in this timezone
+slots = ["8:00 AM", "8:50 AM", "9:00 AM"] # Auto-fill: approved clips go into the next free slots, one clip per slot
+days_ahead = 14                      # how many days ahead Auto-fill may use
+min_minutes_ahead = 5                # never schedule closer than this to "now"
+enabled = true                       # false = no Schedule buttons
+
+[captions]                           # Settings > Captions: your own caption style (override = false -> the look decides)
+override = false
+font = "Impact"
+font_size = 96
+text_color = "#FFFFFF"
+highlight_color = "#F2D18A"
+position = "lower"                   # "upper", "middle" or "lower"
+background_opacity = 0               # 0 = outline only, 1-100 = a box behind the words (%)
+
+[ui]                                 # the review page
+theme = "gold"                       # "graphite" (Minimal Graphite), "ocean" (Ocean Blue) or "gold" (old)
+default_tab = "best"                 # "best", "new", "todo" or "scheduled"
+hide_below_score = 7.0               # clips under this score are hidden until you tick "Show low scores"
+
+[storage]
+export_dir = "exports"               # where "Export file" puts clips (a full path, or a folder inside the clipper folder)
+
+[notifications]                      # pop-ups from the review page (browser notifications)
+desktop = true
+clip_ready = true
+upload_done = true
+upload_failed = true
+ai_error = true
+capture_lost = true
+processing = true
+
+[security]
+encrypt_secrets = true               # true = keys in .env are encrypted with Windows (DPAPI), only this Windows account can read them
+
+[game_detect]                        # which game am I playing? Decided ONCE per stream, then locked
+default = "gta6"                     # used until a game is detected or confirmed (a key from [games.*] below)
+order = ["title", "obs", "picture"]  # 1) live stream title  2) OBS scene name  3) 3 frames to the AI
+min_confidence = 0.75                # AI picture guess below this = yellow on the page, asks you to confirm
+recheck_minutes = 2                  # how often to look for a new stream title / OBS scene (game change)
+
+# The game list: the EXACT name used in titles + game tag, its hashtags, and every way it may be written.
+# Matching ignores case, spaces and symbols: "GTA V", "gta-v", "#GTAV" are all the same.
+# Add your own: copy a block, change the key ([games.xyz]), name, hashtags and aliases.
+[games.gta6]
+name = "GTA 6"
+hashtags = ["#GTA6", "#GTA6Hindi", "#GTAVI"]
+aliases = ["gta 6", "gta6", "gta vi", "gtavi", "grand theft auto vi", "grand theft auto 6"]
+
+[games.gta5]
+name = "GTA 5"
+hashtags = ["#GTA5", "#GTAV", "#GTA5Hindi"]
+aliases = ["gta 5", "gta5", "gta v", "gtav", "grand theft auto v", "grand theft auto 5", "gta online", "gta 5 rp", "gtarp", "gta rp"]
+
+[games.valorant]
+name = "Valorant"
+hashtags = ["#Valorant", "#ValorantIndia", "#ValorantClips"]
+aliases = ["valorant", "valo"]
+
+[games.bgmi]
+name = "BGMI"
+hashtags = ["#BGMI", "#BGMIIndia", "#BGMILive"]
+aliases = ["bgmi", "battlegrounds mobile india", "battlegrounds mobile"]
+
+[games.pubg]
+name = "PUBG"
+hashtags = ["#PUBG", "#PUBGMobile"]
+aliases = ["pubg", "pubg mobile", "pubg pc", "playerunknown s battlegrounds"]
+
+[games.freefire]
+name = "Free Fire"
+hashtags = ["#FreeFire", "#FreeFireIndia", "#FFMax"]
+aliases = ["free fire", "freefire", "ff max", "free fire max"]
+
+[games.minecraft]
+name = "Minecraft"
+hashtags = ["#Minecraft", "#MinecraftHindi", "#MinecraftShorts"]
+aliases = ["minecraft", "mc survival"]
+
+[games.fortnite]
+name = "Fortnite"
+hashtags = ["#Fortnite", "#FortniteClips"]
+aliases = ["fortnite"]
+
+[games.cod]
+name = "Call of Duty"
+hashtags = ["#CallOfDuty", "#COD", "#Warzone"]
+aliases = ["call of duty", "cod", "warzone", "cod mobile", "codm", "black ops", "modern warfare"]
+
+[games.rdr2]
+name = "Red Dead Redemption 2"
+hashtags = ["#RDR2", "#RedDeadRedemption2"]
+aliases = ["rdr2", "rdr 2", "red dead redemption 2", "red dead 2", "red dead online"]
+
+[games.cs2]
+name = "Counter-Strike 2"
+hashtags = ["#CS2", "#CounterStrike2"]
+aliases = ["cs2", "cs 2", "counter strike 2", "counter strike", "csgo", "cs go"]
+
+[games.tlou1]
+name = "The Last of Us Part 1"
+hashtags = ["#TheLastOfUs", "#TLOU", "#TheLastOfUsPart1"]
+aliases = ["the last of us part 1", "last of us part 1", "the last of us part i", "the last of us", "last of us", "tlou", "tlou1"]
+
+[games.gow]
+name = "God of War"
+hashtags = ["#GodOfWar"]
+aliases = ["god of war", "gow", "god of war ragnarok", "god of war laufey"]
+
+[games.ghost]
+name = "Ghost of Tsushima"
+hashtags = ["#GhostOfTsushima", "#GhostOfTsushimaHindi"]
+aliases = ["ghost of tsushima", "ghostoftsushima", "tsushima"]
+
+[sfx]
+# Meme sounds + emoji pop-ups (Settings > Clip Generation). Copyright-free only:
+# the app's own made-up sounds, plus CC0 / Pixabay files you list in sounds/licenses.csv.
+enabled = true
+volume = 60              # 0-100. Always under the clip's own sound
+max_per_clip = 2         # never more than 3
+stickers = true
+use_generated = true
+use_sounds_folder = true
+below_voice_db = 6.0
+share = 40               # % of clips (max) that get meme sounds - huge moments always do
+min_strength = 2         # 2 = clear + huge moments, 3 = only huge, 1 = any real moment
+
+[highlights]
+# Find moments by WHAT IS SAID (Whisper on this PC + the same Gemini key). Hindi / English / Hinglish.
+read_whole_video = true   # finished videos: write down + read the whole video (also podcasts / talk)
+live = true               # while streaming: clip funny / exciting things that are said (1 small AI question / 2 min)
+live_every_seconds = 120
+min_score = 6
+live_min_score = 7
+# Links: analyse the audio-only + a tiny 144p stream, then fetch ONLY the chosen parts (not the whole video)
+smart_download = true
+scan_frames = true
+frame_interval_seconds = 2
+handle_seconds = 15        # extra seconds fetched before / after each clip
+close_look = true          # Gemini hears + sees the best candidates before anything is fetched
+delete_analysis_streams = true
+
+[music]
+# Background music from the YouTube Audio Library (download in YouTube Studio > Audio Library,
+# put the files in sounds/youtube-library/music/<mood>/ - see sounds/youtube-library/HOW-TO.txt)
+enabled = true
+volume = 25              # 0-100. Always far under the clip's own sound
+share = 30               # % of clips (max) that get music - only where the AI says it really helps
+max_talking = 0.55       # no music when more than 55% of the clip is talking
+duck = true              # quieter while there is talking / loud game sound
+use_effects = true       # Audio Library sound effects in sounds/youtube-library/effects/<kind>/ join the meme sounds
+avoid_repeat = 8
+below_clip_db = 16.0
+
+[crop]
+# Smart Crop (Settings > Clip Generation). Per clip: Camera on the clip page.
+mode = "auto"            # auto | action | multi | cinematic
+priority = "auto"        # auto | player | others | faces | vehicles
+sensitivity = 50         # 0 = calm camera ... 100 = follows closely
+avoid_minimap = true
+minimap_right = 0.17     # minimap ends at 17% of the screen width (bottom-left)
+keep_height = 0.9        # bottom 10% (game subtitles / prompts) is cut
+detect_fps = 3           # detection frames per second (GPU)
+
+[finished]                           # Clip Generation Settings: ONLY pasted links + uploaded files (finished streams, long videos)
+quantity = "5"                       # auto (AI decides), 3, 5, 10, 15, 20 or custom
+custom_count = 49                    # used when quantity = custom (1-50)
+min_seconds = 18                     # shortest clip
+max_seconds = 50                     # longest clip
+avoid_duplicates = true              # never two clips of the same / heavily overlapping moment
+min_score = 8                        # moments under it are made only with make_weak
+make_weak = true                     # too few good moments: the next best are made too, marked "Below your minimum" (you reject them)
+strict = true
+
+[live_filter]                        # Live Clip Quality Filter: ONLY clips made automatically while you stream
+min_score = 7                        # 7, 8, 9 or 10 (out of 10)
+strict = true                        # on = only clips with at least min_score are rendered
+cooldown_seconds = 190               # at least this long between two live clips (0 = off)
+avoid_duplicates = true              # skip a moment that is already a clip
+# live min / max clip duration = [moment] tight_min_seconds / tight_max_seconds
+
+[ai_providers]
+highlights = "gemini"
+live_check = "gemini"
+chatgpt_model = "gpt-5.6-luna"
+title = "gemini"
+description = "gemini"
+hook = "gemini"
+when_unavailable = "gemini"
+
+[moments]
+categories = ["funny", "action", "unexpected", "reaction", "skill", "story", "viral", "npc", "fail", "emotional", "rare", "conversation"]
+
+[cleanup]
+auto_delete_low = false
+auto_delete_since = 0
+auto_delete_below = 5
+reject_auto_delete = false
+

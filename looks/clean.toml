@@ -1,0 +1,13 @@
+name = "Clean"
+font = "Bahnschrift"
+font_size = 92
+text_color = "#F5F5F5"
+highlight_color = "#4FC3FF"
+outline_color = "#101010"
+outline = 6
+shadow = 2
+uppercase = false
+highlight_scale = 110
+zoom = 1.45
+blur = 30
+hook_color = "#4FC3FF"

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="analytics.css">
+</head>
+<body data-page="analytics">
+<header>
+  <div class="brand">AI Clipper <span id="handle">Analytics</span></div>
+</header>
+
+<main class="qwrap ca">
+  <!-- header -->
+  <div class="cahead">
+    <div>
+      <h1>Creator Analytics</h1>
+      <p class="casub">Track performance, understand what works, and grow faster.</p>
+    </div>
+    <div class="cactl">
+      <label class="casel" title="Platform (YouTube is the platform connected to the app)"><span class="sr">Platform</span>
+        <select id="caPlat" aria-label="Platform"><option value="youtube">YouTube</option></select></label>
+      <label class="casel"><span class="sr">Date range</span>
+        <select id="caRange" aria-label="Date range">
+          <option value="7">Last 7 Days</option><option value="30" selected>Last 30 Days</option><option value="90">Last 90 Days</option>
+          <option value="year">This Year</option><option value="all">All Time</option><option value="custom">Custom Range</option>
+        </select></label>
+      <span class="cacustom hidden" id="caCustom">
+        <input type="date" id="caFrom" aria-label="From"> <span>to</span> <input type="date" id="caTo" aria-label="To">
+      </span>
+      <button id="refresh" class="cabtn" title="Ask YouTube for the latest numbers (read only)">Refresh</button>
+    </div>
+  </div>
+  <div class="castatus"><span id="upd">Loading…</span><span id="caRangeTxt"></span></div>
+  <div id="err" class="caerr" role="alert" hidden></div>
+
+  <!-- KPI cards -->
+  <div class="kpis" id="kpis" aria-label="Key numbers"></div>
+
+  <section class="cacard" aria-labelledby="hYta">
+    <div class="cach"><div><h2 id="hYta">YouTube Analytics</h2><p>Your channel's watch time, subscribers and engagement, straight from YouTube</p></div><div class="cachr" id="ytaBtns"></div></div>
+    <div id="yta" class="cabody"><div class="caload">Loading…</div></div>
+  </section>
+
+  <!-- insights -->
+  <div class="carow3">
+    <section class="cacard" aria-labelledby="hScore">
+      <div class="cach"><span class="caic" data-k="score" aria-hidden="true"></span><div><h2 id="hScore">Shorts Performance by AI Score</h2><p>Average views of public Shorts in each AI score range</p></div></div>
+      <div id="byScore" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+    <section class="cacard" aria-labelledby="hStyle">
+      <div class="cach"><span class="caic" data-k="style" aria-hidden="true"></span><div><h2 id="hStyle">Performance by Editing Style</h2><p>Which look gets more views</p></div></div>
+      <div id="byLook" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+    <section class="cacard" aria-labelledby="hTime">
+      <div class="cach"><span class="caic" data-k="time" aria-hidden="true"></span><div><h2 id="hTime">Best Posting Time</h2><p>When your public Shorts got the most views</p></div></div>
+      <div id="byHour" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+  </div>
+
+  <div class="carow3">
+    <section class="cacard" aria-labelledby="hMonth">
+      <div class="cach"><span class="caic" data-k="month" aria-hidden="true"></span><div><h2 id="hMonth">Views by Month</h2><p>Public Shorts posted each month and the views they have now</p></div></div>
+      <div id="months" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+    <section class="cacard" aria-labelledby="hMix">
+      <div class="cach"><span class="caic" data-k="mix" aria-hidden="true"></span><div><h2 id="hMix">Content Mix</h2><p>Types of clips you made</p></div></div>
+      <div id="mix" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+    <section class="cacard" aria-labelledby="hHeat">
+      <div class="cach"><span class="caic" data-k="heat" aria-hidden="true"></span><div><h2 id="hHeat">Upload Activity</h2><p>Shorts posted per day - your upload consistency</p></div></div>
+      <div id="heat" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+  </div>
+
+  <div class="carow2">
+    <section class="cacard" aria-labelledby="hTop">
+      <div class="cach"><span class="caic" data-k="top" aria-hidden="true"></span><div><h2 id="hTop">Top Performing Shorts</h2><p>Public Shorts posted in this period</p></div>
+        <div class="cachr"><select id="topSort" aria-label="Sort top Shorts"><option value="views">Most Views</option><option value="likes">Most Likes</option><option value="like_rate">Best Like Rate</option><option value="recent">Recently Posted</option></select>
+          <button class="cabtn ghost" id="topAll">View All</button></div></div>
+      <div id="top" class="cabody"><div class="caload">Loading…</div></div>
+    </section>
+    <section class="cacard" aria-labelledby="hCal" id="calendar">
+      <div class="cach"><span class="caic" data-k="cal" aria-hidden="true"></span><div><h2 id="hCal">Upload Calendar</h2><p>Your schedules and uploads (schedule a clip from the clip itself)</p></div></div>
+      <div class="calbar2">
+        <button id="calPrev" class="cabtn ghost" aria-label="Previous month">‹</button><b id="calMonth"></b><button id="calNext" class="cabtn ghost" aria-label="Next month">›</button>
+        <button id="calToday" class="cabtn ghost">Today</button>
+        <span class="calleg"><i class="st public"></i>Public<i class="st scheduled"></i>Scheduled<i class="st uploaded"></i>Private<i class="st ready"></i>Ready to Upload</span>
+      </div>
+      <div id="cal" class="cal2"></div>
+    </section>
+  </div>
+
+  <section class="cacard" aria-labelledby="hRecent" id="shorts">
+    <div class="cach"><span class="caic" data-k="recent" aria-hidden="true"></span><div><h2 id="hRecent">Recent Shorts</h2><p>Every Short in this period - click one to open it</p></div></div>
+    <div class="tblbar">
+      <input id="sSearch" type="search" placeholder="Search by title…" aria-label="Search Shorts by title">
+      <span class="tfil" id="sFilter" role="group" aria-label="Filter by status"></span>
+      <span class="muted small" id="sInfo"></span>
+    </div>
+    <div class="tablewrap"><table class="catbl" id="sTable"><tbody><tr><td class="caload">Loading…</td></tr></tbody></table></div>
+    <div class="pager" id="sPager"></div>
+  </section>
+</main>
+<div id="toast"></div>
+<div id="tip" class="tip" hidden></div>
+<script src="shared.js"></script>
+<script src="analytics.js"></script>
+</body>
+</html>

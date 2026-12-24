@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+youtube_client.json
+client_secret*.json
+*.pem
+*.key
+
+# your videos, logs and exports
+data/
+exports/
+backups/
+*.mp4
+*.mkv
+*.mov
+*.mp3
+*.wav
+*.log
+
+# downloaded AI models
+models/
+!assets/models/
+*.pth
+
+# Python and Windows
+.venv/
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini

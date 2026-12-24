@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloads · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="downloads.css">
+</head>
+<body data-page="downloads">
+<header><div class="brand">AI Clipper <span id="handle">Downloads</span></div></header>
+<main class="qwrap dl">
+  <h1>Download a video</h1>
+  <p class="dlsub">Paste a YouTube or Instagram link. The whole video is saved on this PC.</p>
+  <form class="card dlform" id="dlForm">
+    <label class="dlwide">Video link<input id="dlUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" required></label>
+    <label>Quality<select id="dlQ"><option value="best">Highest possible (up to 8K)</option><option value="easy">Easy to edit (H.264, up to 1080p)</option></select></label>
+    <button class="primary" id="dlGo" data-ic="download">Download</button>
+  </form>
+  <p class="dlmsg" id="dlMsg" role="status" aria-live="polite"></p>
+  <div class="dlhead"><h2>Your downloads</h2><button class="ghost" id="dlFolder" type="button">Open folder</button></div>
+  <ul id="dlList"></ul>
+  <p class="dlsub small">Only post videos again if you made them or have permission.</p>
+</main>
+<script src="shared.js"></script>
+<script src="downloads.js"></script>
+</body>
+</html>

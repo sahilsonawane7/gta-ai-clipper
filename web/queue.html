@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="queue">
+<header>
+  <div class="brand">AI Clipper <span id="handle">Queue</span></div>
+</header>
+
+<main class="qwrap">
+  <div class="qnow card"><span class="dot" id="nowDot"></span><b>Now:</b> <span id="nowText">…</span>
+    <span class="muted small" id="typical"></span></div>
+
+  <section>
+    <h2>Processing now <span class="count" id="nActive"></span></h2>
+    <div id="active" class="qlist"></div>
+  </section>
+
+  <section>
+    <h2 id="up">Waiting to upload <span class="count" id="nUp"></span></h2>
+    <div id="upAll"></div>
+    <div id="uploads" class="qlist"></div>
+  </section>
+
+  <section>
+    <h2 id="bad">Could not be made <span class="count bad" id="nFail"></span></h2>
+    <div id="failed" class="qlist"></div>
+  </section>
+
+  <details class="fold"><summary>Skipped by the quality filter <span class="count" id="nSkip"></span> <small>Moments that were not good enough. You can still make them</small></summary><div class="fin">
+    <div class="muted small qhint">Moments the AI scored below your minimum, duplicates, or inside the cooldown. They were never rendered. <b>Make it anyway</b> renders one with the AI text it already wrote (no new AI call).</div>
+    <div id="skipped" class="qlist"></div>
+  </div></details>
+
+  <details class="fold"><summary>Recently finished <small>The last clips that are ready</small></summary><div class="fin">
+    <div id="recent" class="qlist"></div>
+  </div></details>
+
+  <details class="fold"><summary>Processing log <small>Technical details, for finding problems</small></summary><div class="fin">
+    <div class="logbar">
+      <select id="logLevel"><option value="">Everything</option><option value="WARNING">Warnings + errors</option><option value="ERROR">Errors only</option></select>
+      <input id="logQ" placeholder="Filter (e.g. a clip id or 'Rendered')">
+      <label class="small"><input type="checkbox" id="logPause"> Pause</label>
+      <span class="muted small" id="logInfo"></span>
+    </div>
+    <pre id="log" class="logbox"></pre>
+  </div></details>
+</main>
+<div id="toast"></div>
+<script src="shared.js"></script>
+<script src="queue.js"></script>
+</body>
+</html>

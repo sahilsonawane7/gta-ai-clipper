@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA 6 AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="clips">
+<header>
+  <div class="brand">AI Clipper <span id="handle"></span>
+    <span class="gamebox" id="gameBox" title="">
+      <span class="gdot"></span><b id="gameName">…</b><span class="gsrc" id="gameSrc"></span>
+      <select id="gameSel" title="Change the game (one click)"></select>
+      <button id="gameOk" class="gok">Yes, it's this</button>
+    </span>
+  </div>
+  <div id="lamps"></div>
+</header>
+
+<section class="top dash">
+  <div class="tleft">
+  <div class="card meter herocard" id="meterCard" aria-live="polite">
+    <div class="herorow">
+      <div class="livebadge">ICON_live</div>
+      <div class="herolive"><div class="herot"><span id="liveTitle">Not Live</span><span class="livedur hidden" id="liveDur" title="How long the stream has been live"></span></div><div class="muted" id="doingIdle">...</div></div>
+      <div class="hstat xhide">ICON_gamepad<div><span>Game</span><b id="hsGame">–</b></div></div>
+      <div class="hstat">ICON_monitor<div><span>Capture Source</span><b id="hsCap">–</b></div></div>
+      <div class="hstat xhide">ICON_replay<div><span>Replay Buffer</span><b id="hsReplay">–</b></div></div>
+      <div class="hstat">ICON_star<div><span>Last Highlight</span><b id="hsLast">–</b></div></div>
+      <div class="hstat">ICON_pulse<div><span>Processing</span><b id="hsProc">Idle</b></div></div>
+    </div>
+    <div class="idlehint" id="idleHint"></div>
+    <div class="livebox" id="liveBox">
+      <div class="row"><b>Hype meter</b><span class="muted" id="meterInfo"></span><span class="muted small" id="doing" style="margin-left:auto"></span></div>
+      <div class="hypebar" id="hypeBar" role="meter" aria-label="Voice level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60"></div>
+      <canvas id="mic" height="110"></canvas>
+      <canvas id="chat" height="60"></canvas>
+      <div class="legend"><span class="sw mic"></span>level (dB) <span class="sw line"></span>clip line
+        <span class="sw chat"></span>chat / 10 s <span class="sw cline"></span>chat line</div>
+    </div>
+  </div>
+  <div class="dstats" id="dStats" aria-label="Clip statistics (all clips)">
+    <div class="dstat" title="All clips on this PC (finished + being made + failed)"><span class="dsi c1">ICON_film</span><div><span>All clips</span><b id="stTotal">–</b></div></div>
+    <div class="dstat" title="Clips you approved"><span class="dsi c2">ICON_check</span><div><span>Approved</span><b id="stApproved">–</b></div></div>
+    <div class="dstat" title="Ready clips you have not approved or rejected yet (= To Review)"><span class="dsi c3">ICON_hourglass</span><div><span>To review</span><b id="stPending">–</b></div></div>
+    <div class="dstat" title="Clips uploaded to YouTube (Private or Public)"><span class="dsi c4">ICON_upload</span><div><span>On YouTube</span><b id="stPublished">–</b></div></div>
+  </div>
+  </div>
+  <div class="side">
+    <button id="clipNow" class="clipnow" title="Clips the best moment still in the live stream buffer"><span class="sbi">ICON_new_clip</span><span class="sbt">Clip It Now<small>Grabs what just happened</small></span><kbd id="clipKey" hidden></kbd></button>
+    <button id="genStop" class="genstop" title="Stops everything that is making clips. Finished clips and editing keep working." >Stop clip generation</button>
+    <button id="linkBtn" class="linkbtn" title="Finished stream, gameplay video, podcast... paste a link or upload the file"><span class="sbi">ICON_link</span><span class="sbt">Clip a Finished Video<small>Paste a link or pick a file</small></span></button>
+    <details class="more" id="more">
+      <summary title="Mark start / end, auto-fill schedule slots, recent activity"><span class="sbi">ICON_grid</span><span class="sbt">More Tools<small>Mark, slots, activity</small></span><i class="caret">▾</i></summary>
+      <div class="menu dropmenu">
+        <button id="markBtn">Mark start</button>
+        <button id="autofillBtn">Auto-fill schedule slots</button>
+        <div class="mlabel">Recent activity</div>
+        <div class="events" id="events"></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="needs dash" aria-labelledby="needsH">
+  <h2 id="needsH">Needs you</h2>
+  <div class="nlist" id="needs"><div class="nnone">Checking…</div></div>
+</section>
+
+<details class="fold dash" id="foldSet"><summary>Clip settings <small id="foldSetNow">How many clips, minimum score, which moments</small></summary>
+<section class="gencards dash">
+  <div class="card gcard" id="gcFin">
+    <div class="phead">ICON_film<b>Clip Generation Settings</b><span class="gscope">Finished streams + long videos only</span></div>
+    <div class="gclabel" id="gcQtyL">Number of Clips to Generate</div>
+    <div class="gcrow">
+      <div class="gchips" id="gcChips" role="radiogroup" aria-labelledby="gcQtyL">
+        <button data-q="auto" role="radio" title="The AI decides how many good clips the video has">Auto</button><button data-q="3" role="radio">3</button><button data-q="5" role="radio">5</button><button data-q="10" role="radio">10</button><button data-q="15" role="radio">15</button><button data-q="20" role="radio">20</button><button data-q="custom" role="radio" title="Your own number (1 to 50)">Custom</button>
+      </div>
+      <select id="gcQty" hidden aria-hidden="true" tabindex="-1"><option value="auto">Auto (AI decides)</option><option value="3">3 clips</option><option value="5">5 clips</option>
+          <option value="10">10 clips</option><option value="15">15 clips</option><option value="20">20 clips</option><option value="custom">Custom</option></select>
+      <label id="gcCustomRow" class="hidden gccustom">How many<input type="number" id="gcCustom" min="1" max="50" step="1" aria-label="Custom number of clips"></label>
+      <button id="gcFinSave" class="primary gapply" data-ic="apply" disabled title="Save this for finished videos">Apply</button>
+    </div>
+    <div class="gcnow" id="gcFinNow">…</div>
+  </div>
+  <div class="card gcard" id="gcLive">
+    <div class="phead">ICON_pulse<b>Live Clip Quality Filter</b><span class="gscope">Live streams only</span></div>
+    <div class="gcrow">
+      <label class="gcscore">Minimum Clip Score
+        <select id="gcScore"><option value="5">5/10</option><option value="6">6/10</option><option value="7">7/10</option><option value="8">8/10</option><option value="9">9/10</option><option value="10">10/10</option></select></label>
+      <span class="gcdiv" aria-hidden="true"></span>
+      <label class="gcswitch" title="ON: only clips with this score (or 10/10) are made while you are live. OFF: every candidate.">Strict Mode <span class="gcinfo" aria-hidden="true">?</span> <span class="switch"><input type="checkbox" id="gcStrict" aria-label="Strict Mode"><span></span></span><b id="gcStrictTxt"></b></label>
+      <button id="gcLiveSave" class="primary gapply" data-ic="apply" disabled title="Save this for live streams">Apply</button>
+    </div>
+    <div class="gcnow" id="gcLiveNow">…</div>
+    <div class="gcstat" id="gcLiveStat"></div>
+  </div>
+  <div class="card gcard mdcard" id="mdCard">
+    <div class="phead">ICON_star<b>Moment Detection</b><span class="gscope" id="mdState">…</span></div>
+    <div class="mdnums" id="mdNums" aria-label="Moments in the last 24 hours"></div>
+    <div class="row mdcathead"><span class="gclabel">Categories</span><button type="button" class="ghost small" id="mdAll">Select All</button><button type="button" class="ghost small" id="mdNone">Deselect All</button></div>
+    <div class="mdcats" id="mdCats"></div>
+    <div class="gcrow mdrow">
+      <div class="tabs mdwho" role="radiogroup" aria-label="Which threshold to change"><label><input type="radio" name="mdWho" value="live" checked><span>Live</span></label><label><input type="radio" name="mdWho" value="finished"><span>Finished videos</span></label></div>
+      <label class="mdslide">Minimum score <input type="range" id="mdMin" min="5" max="10" step="1"><b id="mdMinTxt"></b></label>
+      <label class="gcswitch">Strict <span class="switch"><input type="checkbox" id="mdStrict" aria-label="Strict Mode"><span></span></span></label>
+      <label class="mdmode">Mode <select id="mdMode"><option value="auto">Automatic</option><option value="manual">Manual approval</option></select></label>
+      <button id="mdSave" class="primary gapply" data-ic="apply" disabled>Apply</button>
+    </div>
+    <div class="mdrecent" id="mdRecent"></div>
+    <div class="row mdlinks"><a class="btn ghost" href="/moments.html">Review moments <b id="mdWait"></b></a><a class="gmore" href="/settings.html#moments">Moment Detection Settings ›</a></div>
+  </div>
+</section>
+
+</details>
+
+<details class="fold dash" id="foldLive"><summary>What the app is doing <small id="foldLiveNow">System status, live clips, queue</small></summary>
+<section class="monitor dash">
+  <div class="card mcard" id="smCard">
+    <div class="phead">ICON_pulse<b>System Status</b><span class="gscope" id="smWhen">…</span></div>
+    <div class="smgrid" id="smGrid" role="list" aria-label="System status"></div>
+    <div class="smrec" id="smRec" aria-live="polite"></div>
+  </div>
+  <div class="card mcard" id="lcCard">
+    <div class="phead">ICON_film<b>Live Clips Generated</b><span class="gscope">This live stream · made by the app itself</span></div>
+    <div class="lcbig" id="lcBig">–</div>
+    <div class="lcbar" aria-hidden="true"><i id="lcBarI"></i></div>
+    <div class="lcrow muted small" id="lcInfo"></div>
+    <div class="gcrow">
+      <label class="gcscore">Live Clip Generation Limit
+        <select id="lcSel"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option>
+          <option value="30">30</option><option value="50">50</option><option value="custom">Custom</option><option value="unlimited">Unlimited</option></select></label>
+      <label id="lcCustomRow" class="hidden gccustom">How many<input type="number" id="lcCustom" min="1" max="500" step="1" aria-label="Custom live clip limit"></label>
+      <button id="lcSave" class="primary gapply" data-ic="apply" disabled>Apply</button>
+    </div>
+    <div class="muted small">Only finished clips count. F9 / Clip It Now / Mark are always made. Recording continues at the limit.</div>
+  </div>
+  <div class="card mcard lpcard" id="lpCard">
+    <div class="phead">ICON_queue<b>Live Clip Processing</b><span class="gscope" id="lpCount">…</span></div>
+    <div class="lptasks" id="lpTasks" aria-live="polite"></div>
+    <div class="gclabel">Candidate feed</div>
+    <div class="lpfeed" id="lpFeed"></div>
+  </div>
+</section>
+
+<section class="bottom dash">
+  <a class="card dpanel" href="/queue.html" title="Open the full queue">
+    <div class="phead">ICON_queue<b>Processing Queue</b><span class="muted small" id="dqCount">…</span></div>
+    <div id="dqList" class="dqlist"></div>
+  </a>
+  <div class="card dpanel">
+    <div class="phead">ICON_chart<b>Today</b><span class="muted small">since midnight</span></div>
+    <div class="sess">
+      <div>ICON_film<b id="tClips">–</b><span>Clips generated</span></div>
+      <div>ICON_check<b id="tUp">–</b><span>Uploaded</span></div>
+      <div>ICON_calendar<b id="tSched">–</b><span>Scheduled</span></div>
+      <div>ICON_clock<b id="tTime">–</b><span>Processing time</span></div>
+      <div>ICON_clock<b id="stTime">–</b><span>Processing, all clips</span></div>
+    </div>
+  </div>
+</section>
+</details>
+
+<section class="clips">
+  <div class="filters">
+    <div class="tabs">
+      <label><input type="radio" name="f" value="best" checked><span>ICON_star Best First</span></label>
+      <label><input type="radio" name="f" value="new"><span>ICON_clock Newest</span></label>
+      <label><input type="radio" name="f" value="todo"><span>ICON_folder To Review <b class="tcount" id="todoCount"></b></span></label>
+      <label><input type="radio" name="f" value="scheduled"><span>ICON_calendar Scheduled</span></label>
+      <label><input type="radio" name="f" value="rejected"><span>ICON_x Rejected <b class="tcount" id="rejCount"></b></span></label>
+    </div>
+    <label class="lowtoggle"><input type="checkbox" id="showLow"> Show Low Scores <span class="muted" id="lowCount"></span></label>
+    <div class="fright">
+      <div class="searchwrap"><label class="search">ICON_search<input id="search" type="search" placeholder="Search clips..." autocomplete="off"
+        role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list" aria-label="Search clips"></label>
+        <ul id="searchList" class="searchlist hidden" role="listbox" aria-label="Matching clips"></ul></div>
+      <button class="iconbtn" id="gridSize" title="Bigger / smaller cards" aria-label="Bigger / smaller cards">ICON_grid</button>
+      <button class="ghost small" id="gsOn" title="Select clips by rank to download or delete them">ICON_check Select</button>
+    </div>
+  </div>
+  <div class="gsbar hidden" id="gsBar" role="toolbar" aria-label="Selected clips">
+    <span class="gsinfo">Rank = place by score (1 = best of <b id="gsTotal">–</b> finished clips). Ties: higher AI confidence, then earlier.</span>
+    <label class="gsrank">Ranks <input id="gsRanks" placeholder="e.g. 1-5, 8" aria-label="Ranks to select, for example 1-5, 8"></label>
+    <button class="ghost small" id="gsAdd">Select ranks</button>
+    <button class="ghost small" id="gsAll">Select All</button>
+    <button class="ghost small" id="gsNone">Deselect All</button>
+    <b id="gsCount" class="gscount">0 selected</b>
+    <button class="primary small" id="gsDl" disabled>ICON_download Download selected</button>
+    <button class="danger small" id="gsDel" disabled>ICON_x Delete selected</button>
+    <button class="ghost small" id="gsOff">Done</button>
+    <div class="gsmsg muted small" id="gsMsg" aria-live="polite"></div>
+  </div>
+  <div class="muted small uploadsline" id="uploads"></div>
+  <div id="grid"></div>
+</section>
+
+
+<div id="modal" class="hidden">
+  <div class="box">
+    <button class="close" id="close" title="Close (Esc)" aria-label="Close" data-ic="cancel"></button>
+    <div class="mcols">
+      <div class="left">
+        <div class="vwrap" id="vwrap">
+          <video id="player" controls playsinline></video>
+          <div id="tOverlay" class="toverlay hidden">
+            <div class="tsafe" id="tSafe"><span>safe area</span></div>
+            <div class="tzone bottom"><span>YouTube title + channel</span></div>
+            <div class="tzone right"><span>buttons</span></div>
+            <div class="tel" data-el="title" tabindex="0"></div>
+            <div class="tel" data-el="hook" tabindex="0"></div>
+            <div class="tel tsecond" data-el="cap2" aria-hidden="true"></div>
+            <div class="tel" data-el="cap" tabindex="0"></div>
+            <div class="tguide v hidden" id="tGuideV"></div><div class="tguide h hidden" id="tGuideH"></div>
+          </div>
+          <img id="tReal" class="treal hidden" alt="Real render">
+          <div id="camMainWrap" class="cammain hidden">
+            <canvas id="camMain" width="540" height="960" title="Live camera: drag = move the frame, mouse wheel = zoom"></canvas>
+            <div class="camsafe" id="camSafeBox"><span>Safe area</span></div>
+            <div class="cammsg hidden" id="camMainMsg"></div>
+            <span class="camtag" id="camMainTag"></span>
+          </div>
+        </div>
+        <div id="camSide" class="camside hidden">
+          <div class="camplay">
+            <button id="camPlay" disabled data-ic="cam-play-preview" title="Play the clip with this camera (the original footage, framed live)">Preparing the video…</button>
+            <input type="range" id="camSeek" min="0" max="1" step="0.01" value="0" disabled aria-label="Position in the clip">
+            <span id="camTime">0:00.0 / 0:00.0</span>
+          </div>
+          <div class="row camtools">
+            <span class="camaspq" role="group" aria-label="Aspect ratio">
+              <button data-asp="9:16" data-ic="cam-ratio-9-16" title="9:16 - Shorts / Reels" aria-label="Aspect 9:16">9:16</button><button data-asp="16:9" data-ic="cam-ratio-16-9" title="16:9 - YouTube" aria-label="Aspect 16:9">16:9</button><button data-asp="1:1" data-ic="cam-ratio-1-1" title="1:1 - Square" aria-label="Aspect 1:1">1:1</button><button data-asp="4:5" data-ic="cam-ratio-4-5" title="4:5 - Instagram feed" aria-label="Aspect 4:5">4:5</button>
+            </span>
+            <span class="camzoomq">
+              <button id="camZOut" class="ghost small" data-ic="cam-zoom-out" title="Zoom out" aria-label="Zoom out"></button><b id="camZPct">100%</b><button id="camZIn" class="ghost small" data-ic="cam-zoom-in" title="Zoom in" aria-label="Zoom in"></button>
+            </span>
+          </div>
+          <div class="row camview" role="group" aria-label="What the big video shows">
+            <button data-cview="out" class="on" data-ic="cam-gameplay-frame" title="The video as it will be exported">Output</button><button data-cview="src" data-ic="cam-manual-crop" title="The original footage with the frame: drag it or its handles">Source + frame</button>
+          </div>
+          <div class="row camquick">
+            <span class="muted small">Quick</span>
+            <button id="camFit" class="ghost small" data-ic="cam-fit" title="Fit: the whole picture in the frame (blurred copy behind)">Fit</button>
+            <button id="camFill" class="ghost small" data-ic="cam-fill" title="Fill: the biggest frame that fills the Short">Fill</button>
+            <button id="camCentre" class="ghost small" data-ic="cam-center" title="Centre the subject: the action camera finds who matters at this moment">Centre</button>
+            <button id="camResetQ" class="ghost small" data-ic="cam-reset-camera" title="Reset the camera to Auto">Reset</button>
+          </div>
+        </div>
+        <div id="tSide" class="tside hidden">
+          <div class="tlayers" role="radiogroup" aria-label="Layer you are editing">
+            <span class="muted small">Layer</span>
+            <button data-layer="title" role="radio" data-ic="text" title="Edit the title heading">Title heading</button>
+            <button data-layer="cap" role="radio" data-ic="captions" title="Edit the captions">Captions</button>
+            <button data-layer="hook" role="radio" data-ic="highlight" title="Edit the hook">Hook</button>
+          </div>
+          <div class="tposz">
+            <div class="tposh"><b data-ic="move">Position &amp; Size</b><span class="muted small" id="pzSel"></span><span class="muted small" id="pzSel2"></span></div>
+            <div class="tpzgrid">
+              <label title="Horizontal position of the text's anchor (pixels of the 1080-wide video)">X<input type="number" id="pzX" step="1"></label>
+              <label title="Vertical position of the text's anchor (pixels of the video)">Y<input type="number" id="pzY" step="1"></label>
+              <label title="Text width (pixels of the 1080-wide video): the text wraps inside it. The font size does not change.">W<input type="number" id="pzW" step="1" min="40"></label>
+              <label title="Height of the background box (pixels). The font size does not change.">H<input type="number" id="pzH" step="1" min="10"></label>
+            </div>
+            <label class="tpzrot">Rotation<input type="range" id="pzRot" min="-45" max="45" step="1"><b id="pzRotV"></b></label>
+            <div class="row tpzbtns">
+              <button id="pzFit" class="ghost small" data-ic="fit" title="Fit the text inside the safe area (smaller if it is too wide, no max width)">Fit</button>
+              <button id="pzCentre" class="ghost small" data-ic="centre" title="Centre it horizontally in the safe area">Centre</button>
+              <button id="pzCentreV" class="ghost small" data-ic="centre" title="Centre it vertically">Centre vertically</button>
+              <button id="pzReset" class="ghost small" data-ic="reset" title="Back to the look's position, size, width and rotation">Reset</button>
+              <label class="tick" title="Keep width and height in proportion"><input type="checkbox" id="pzLock" checked> Lock ratio</label>
+              <label class="tick" title="Snap to the centre lines, the safe area and the other texts while dragging (hold Alt to move freely)"><input type="checkbox" id="pzSnap" checked> Snap to guides</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="row" id="mHead"><span class="score" id="mScore"></span><span id="mMood" class="pill"></span><span id="mState" class="muted"></span></div>
+        <div class="muted small" id="mReason"></div>
+        <label>Title <span class="aiby" id="byTitle"></span> <button class="copy" data-copy="mTitle">copy</button></label>
+        <input id="mTitle">
+        <label class="noembed">Hashtags <span class="aiby" id="byTags"></span> <button class="copy" data-copy="mTags">copy</button></label>
+        <input id="mTags" class="noembed">
+        <details class="capopts" id="capOpts" hidden>
+          <summary>Caption options <span class="muted small" id="capSum"></span></summary>
+          <div class="muted small" id="capWhy"></div>
+          <ol class="caplist" id="capList"></ol>
+          <div class="row"><button id="capRegen" class="ghost small" data-ic="reset" title="Gemini and ChatGPT write new options; the reviewer picks again. Your own edits are kept.">Regenerate captions</button></div>
+        </details>
+        <details class="aitext" id="aiText">
+          <summary>Written text <span class="muted small" id="aiTextSum"></span></summary>
+          <label>YouTube description <span class="aiby" id="byDesc"></span> <button class="copy" data-copy="mDesc">copy</button></label>
+          <textarea id="mDesc" rows="3" placeholder="Not written yet"></textarea>
+          <label>Instagram caption <span class="aiby" id="byInsta"></span> <button class="copy" data-copy="mInsta">copy</button></label>
+          <textarea id="mInsta" rows="4" placeholder="Not written yet"></textarea>
+          <label>TikTok caption <span class="aiby" id="byTiktok"></span> <button class="copy" data-copy="mTiktok">copy</button></label>
+          <textarea id="mTiktok" rows="2" placeholder="Not written yet"></textarea>
+          <label>Thumbnail concepts <span class="aiby" id="byThumb"></span></label>
+          <ul class="thumbideas" id="mThumbs"></ul>
+          <div class="muted small" id="mCopyState"></div>
+          <div class="row"><button id="mRewrite" class="ghost small" data-ic="reset" title="Write the title, hashtags, description, Instagram caption and thumbnail ideas again, with the AI picked for each in Settings -> AI Providers">Write again</button>
+            <button id="mDescSave" class="ghost small" title="Save the description / Instagram / TikTok caption you changed (no re-render)">Save text</button></div>
+        </details>
+        <label>In the video</label>
+        <div class="row toggles">
+          <label><input type="checkbox" id="tTitle"> Title heading</label>
+          <label><input type="checkbox" id="tCaps"> Captions</label>
+          <label><input type="checkbox" id="tHook"> Hook</label>
+          <label title="Meme sounds + emoji pop-ups on the real moments"><input type="checkbox" id="tSfx"> Meme sounds</label>
+          <label title="Song from your YouTube Audio Library folder"><input type="checkbox" id="tMusic"> Music</label>
+          <button id="newSong" class="ghost small" title="Pick a different song and re-render">Another song</button>
+        </div>
+        <div class="muted small" id="musicInfo"></div>
+        <label>Hook (first second) <span class="aiby" id="byHook"></span></label>
+        <input id="mHook">
+        <label>Look</label>
+        <select id="mLook"></select>
+        <button id="editBtn" class="editbtn" title="Change the text (position, size, colours) and the camera (what part of the screen the Short shows)" data-ic="layers">Edit</button>
+        <div id="editBox" class="editbox" style="display:none">
+          <div class="row edtabs"><button data-t="trim" data-ic="trim">Trim</button><button data-t="text" data-ic="text">Text</button><button data-t="cam" data-ic="camera-crop">Camera / crop</button></div>
+          <div id="edTrim">
+            <div class="row undobar"><button class="ghost small" data-undo="trim" title="Undo (Ctrl+Z)" data-ic="undo">Undo</button><button class="ghost small" data-redo="trim" title="Redo (Ctrl+Y)" data-ic="redo">Redo</button></div>
+            <div class="trv" id="trv">
+              <div class="trvhead">
+                <span class="tlgrp trvmode"><button class="ghost small on" data-trv="trim" title="Only the selected part, like the export">Trimmed Preview</button><button class="ghost small" data-trv="orig" title="The original footage around the clip">Original Video</button></span>
+                <span class="muted small" id="trvInfo"></span>
+              </div>
+              <div class="trvbox"><video id="trVid" playsinline preload="auto"></video><div class="trvmsg" id="trvMsg">Preparing the preview…</div><span class="trvbadge" id="trvBadge"></span></div>
+              <div class="trvctl">
+                <button id="trvPlay" disabled data-ic="play">Preview Trimmed Clip</button>
+                <button id="trvReplay" class="ghost small" disabled title="Play the selected part again from its start" data-ic="loop">Replay</button>
+                <input type="range" id="trvSeek" min="0" max="1" step="0.001" value="0" disabled>
+                <span id="trvTime">00:00.00 / 00:00.00</span>
+              </div>
+            </div>
+            <div class="row tltools">
+              <span class="tlgrp" title="Timeline zoom (Ctrl + mouse wheel on the timeline; wheel = scroll)">
+                <button class="ghost small" id="tlZoomOut" title="Zoom out" data-ic="zoom-out"></button><button class="ghost small" id="tlZoomIn" title="Zoom in" data-ic="zoom-in"></button>
+                <button class="ghost small" id="tlFitClip" title="Show the clip" data-ic="fit">Fit clip</button><button class="ghost small" id="tlFitAll" title="Show the entire video" data-ic="aspect-ratio">Fit video</button>
+              </span>
+              <span class="tlgrp">
+                <button class="ghost small" id="trSplit" title="Split at the playhead (C)" data-ic="split">Split</button>
+                <button class="ghost small" id="trDel" title="Delete / restore the selected part (Delete)" data-ic="delete">Delete part</button>
+              </span>
+              <label class="tick tlwavet"><input type="checkbox" id="tlWaveOn"> <span data-ic="waveform">Waveform</span></label>
+            </div>
+            <div class="tl" id="tl">
+              <div class="tlstrip" id="tlStrip"></div>
+              <div class="tlshade" id="tlShadeL"></div><div class="tlshade" id="tlShadeR"></div>
+              <div class="tlsel" id="tlSel"></div>
+              <div id="tlSegs"></div>
+              <div class="tlhand" id="tlStart" data-h="start" title="Drag: clip start"></div>
+              <div class="tlhand" id="tlEnd" data-h="end" title="Drag: clip end"></div>
+              <div class="tlph" id="tlPh"></div>
+            </div>
+            <canvas class="tlwave" id="tlWave" height="40"></canvas>
+            <input type="range" class="tlpan" id="tlPan" min="0" max="1000" value="0" title="Scroll the zoomed timeline">
+            <div class="tlscale"><span id="tlA">00:00.0</span><span class="muted small" id="tlNote"></span><span id="tlB"></span></div>
+            <div class="tlphrow">
+              <button class="ghost small" id="phPrev" title="Playhead one frame back (,)" data-ic="prev-frame"></button>
+              <span>Playhead <b id="phTime">00:00.00</b> <span class="muted small" id="phNote"></span></span>
+              <button class="ghost small" id="phNext" title="Playhead one frame forward (.)" data-ic="next-frame"></button>
+              <span class="tlgrp tlspeed" title="Preview speed"><span class="tlspic" data-ic="speed" aria-hidden="true"></span><button class="ghost small" data-rate="0.5">0.5x</button><button class="ghost small on" data-rate="1">1x</button><button class="ghost small" data-rate="2">2x</button></span>
+            </div>
+            <div class="tltimes">
+              <label>Start time<span class="frin"><button class="ghost small" data-fr="start:-1" title="Start one frame earlier" data-ic="prev-frame"></button><input id="trStart" spellcheck="false" autocomplete="off"><button class="ghost small" data-fr="start:1" title="Start one frame later" data-ic="next-frame"></button></span></label>
+              <label>End time<span class="frin"><button class="ghost small" data-fr="end:-1" title="End one frame earlier" data-ic="prev-frame"></button><input id="trEnd" spellcheck="false" autocomplete="off"><button class="ghost small" data-fr="end:1" title="End one frame later" data-ic="next-frame"></button></span></label>
+              <label>Clip duration<b id="trDur">0.0 seconds</b></label>
+            </div>
+            <div class="row trbtns">
+              <button id="startHere" title="Start the clip at the playhead (S)" data-ic="set-start">Set Start</button>
+              <button id="endHere" title="End the clip at the playhead (D)" data-ic="set-end">Set End</button>
+              <button id="trReset" class="ghost" title="Back to the saved trim (click again: the AI's original trim)" data-ic="reset">Reset Trim</button>
+              <button id="trPlay" class="ghost" title="Play only the selected part of the rendered clip (deleted parts are skipped)" data-ic="preview">Preview</button>
+            </div>
+            <details class="trfade" id="trFade">
+              <summary><span data-ic="timing">Fade</span> <span class="muted small" id="fadeInfo"></span></summary>
+              <div class="fadegrid">
+                <label>Video fade in<input type="number" id="fdVin" min="0" max="5" step="0.1" value="0"><span>s</span></label>
+                <label>Video fade out<input type="number" id="fdVout" min="0" max="5" step="0.1" value="0"><span>s</span></label>
+                <label>Audio fade in<input type="number" id="fdAin" min="0" max="5" step="0.1" value="0"><span>s</span></label>
+                <label>Audio fade out<input type="number" id="fdAout" min="0" max="5" step="0.1" value="0"><span>s</span></label>
+              </div>
+            </details>
+            <div class="muted small" id="trimInfo"></div>
+          </div>
+          <div id="edText">
+            <div class="row undobar"><button class="ghost small" data-undo="text" title="Undo (Ctrl+Z)" data-ic="undo">Undo</button><button class="ghost small" data-redo="text" title="Redo (Ctrl+Y)" data-ic="redo">Redo</button></div>
+          <div class="muted small" id="edTextNone" style="display:none">Text position can't be changed for this clip (it was made before this option existed, or its original footage is gone). Title, hook and caption words can still be changed above and below.</div>
+        <details id="txt" class="cam txt">
+          <summary>Text position &amp; style <span class="muted small" id="txtInfo"></span> <span class="tsave" id="tSaveSt" aria-live="polite"></span></summary>
+          <div class="muted small">Drag the text on the video. Arrow keys move it (Shift = bigger steps). Corner handle = size.</div>
+          <div class="row tsel">
+            <button data-el="cap" class="on">Captions</button><button data-el="title">Title</button><button data-el="hook">Hook</button>
+          </div>
+          <div class="row tstyle">
+            <span class="muted small" data-ic="presets">Style</span>
+            <select id="tStyle" title="Reusable text styles (captions + title + hook)"></select>
+            <button id="tStyleApply" class="small" data-ic="apply" title="Use this style for the captions, title and hook (positions, sizes and timing stay)">Apply</button>
+            <input id="tStyleName" placeholder="Name for your style" maxlength="40">
+            <button id="tStyleSave" class="ghost small" data-ic="save" title="Save the current look as your own style (for any clip)">Save as my style</button>
+            <button id="tStyleDel" class="ghost small" data-ic="delete" title="Delete this saved style">Delete</button>
+          </div>
+          <details class="tsec" id="tsLines" open>
+            <summary data-ic="captions">Captions <span class="muted small" id="tLinesN"></span></summary>
+            <div class="row tcapsw">
+              <label class="tswitch" title="ON: captions are shown and burned into the video. OFF: hidden and not rendered - the text, timing and styles are kept."><b>Show Captions</b>
+                <span class="switch"><input type="checkbox" id="tCapsMaster" aria-label="Show Captions"><span></span></span><b id="tCapsMasterV"></b></label>
+              <span class="row tlscope" role="group" aria-label="What the controls change"><span class="muted small">Edit</span><button data-ls="all" class="on">All captions</button><button data-ls="one">Selected caption only</button></span>
+            </div>
+            <div class="row tcapsw tver" role="group" aria-label="Which captions the video shows">
+              <label class="tswitch" title="The words the app hears by itself"><b>Built-in captions</b>
+                <span class="switch"><input type="checkbox" id="tBuilt" aria-label="Show built-in captions"><span></span></span></label>
+              <label class="tswitch" title="Written by Gemini: what is said, and short story lines where nobody talks"><b>Gemini captions</b>
+                <span class="switch"><input type="checkbox" id="tGem" aria-label="Show Gemini captions"><span></span></span></label>
+              <button id="tGemNew" class="ghost small" title="Gemini listens to this clip and writes its captions again">Write again</button>
+              <span class="muted small" id="tGemMsg" role="status"></span>
+            </div>
+            <div class="row tlscope tvtab" role="group" aria-label="Which caption list you edit"><span class="muted small">List</span><button data-track="built" class="on">Built-in</button><button data-track="ai">Gemini</button></div>
+            <div class="row"><button id="tAdd" class="small" data-ic="captions" aria-expanded="false" aria-controls="tAddBox">Add caption</button><button id="tRecap" class="ghost small" title="Listens to the clip again and writes the words that are really said, at the right time">Match words to the voices</button><span class="muted small" id="tRecapMsg" role="status"></span></div>
+            <div id="tAddBox" class="taddbox" hidden>
+              <label>Text<input id="tAddW" maxlength="200" placeholder="What should it say?"></label>
+              <label>Start (s)<input type="number" id="tAddS" min="0" step="0.05"></label>
+              <label>End (s)<input type="number" id="tAddE" min="0" step="0.05"></label>
+              <div class="row"><button id="tAddOk" class="primary small">Put it in the video</button><button id="tAddNow" class="ghost small" title="Start where the video is now">Use the video's time</button></div>
+            </div>
+            <div class="tlines" id="tLines" role="listbox" aria-label="Caption lines"></div>
+            <div class="tgrid ttime" id="tLnTime" style="display:none">
+              <label class="twide">Text<input id="tLnW" maxlength="200"></label>
+              <label>Start (s)<input type="number" id="tLnS" min="0" step="0.05"></label>
+              <label>End (s)<input type="number" id="tLnE" min="0" step="0.05"></label>
+              <label>Duration (s)<input type="number" id="tLnD" min="0.1" step="0.05"></label>
+              <label>&nbsp;<button class="ghost small" id="tLnReset" data-ic="reset" title="This caption back to the shared caption settings">Reset this caption</button></label>
+            </div>
+          </details>
+          <details class="tsec" id="tsPos" open>
+            <summary data-ic="move">Position</summary>
+            <div class="row tpresets"><span class="muted small">Position</span>
+              <button data-p="top">Top</button><button data-p="upper">Upper middle</button><button data-p="centre">Centre</button>
+              <button data-p="lower">Lower middle</button><button data-p="bottom">Bottom</button><span class="pill" id="tCustom">Custom</span>
+            </div>
+            <div class="tgrid">
+              <label>Align<span class="row tal"><button data-a="left" title="Align left" data-ic="align"></button><button data-a="center" title="Centre" data-ic="centre"></button><button data-a="right" title="Align right" data-ic="align" class="flipx"></button></span></label>
+              <label>Rotation<input type="range" id="tRot" min="-45" max="45" step="1"><b id="tRotV"></b></label>
+            </div>
+          </details>
+          <details class="tsec" id="tsType">
+            <summary data-ic="font">Typography</summary>
+            <div class="tgrid">
+              <label>Font size<span class="row tsizer"><button class="ghost small" id="tSizeDn" title="Smaller" aria-label="Smaller font">−</button><input type="range" id="tSize" min="16" max="320" step="1" aria-label="Font size"><button class="ghost small" id="tSizeUp" title="Bigger" aria-label="Bigger font">+</button><input type="number" id="tSizeN" min="16" max="320" step="1" aria-label="Font size (exact)"></span><b id="tSizeV" hidden></b></label>
+              <label>Font<select id="tFont"></select></label>
+              <label>Weight<select id="tWeight"><option value="bold">Bold</option><option value="normal">Normal</option></select></label>
+              <label>Letter spacing<input type="range" id="tSpacing" min="-5" max="40" step="1"><b id="tSpacingV"></b></label>
+              <label>Line spacing<input type="range" id="tLineH" min="0.7" max="2.5" step="0.05"><b id="tLineHV"></b></label>
+              <label>Max text width<input type="range" id="tMaxW" min="20" max="100" step="1"><b id="tMaxWV"></b></label>
+              <label>Max lines<select id="tMaxLines"><option value="0">No limit</option><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option><option value="4">4 lines</option></select></label>
+            </div>
+          </details>
+          <details class="tsec" id="tsLook">
+            <summary data-ic="background">Appearance</summary>
+            <div class="tgrid">
+              <label>Text colour<input type="color" id="tColor"></label>
+              <label id="tHlRow">Highlight word<input type="color" id="tHl"></label>
+              <label>Outline<input type="range" id="tOut" min="0" max="20" step="1"><b id="tOutV"></b></label>
+              <label>Outline colour<input type="color" id="tOutC"></label>
+              <label>Shadow<input type="range" id="tSh" min="0" max="20" step="1"><b id="tShV"></b></label>
+            </div>
+          </details>
+          <details class="tsec" id="tsBg">
+            <summary data-ic="background">Background</summary>
+            <div class="row tcapsw"><label class="tswitch"><b>Show Background</b><span class="switch"><input type="checkbox" id="tBgShow" aria-label="Show Background"><span></span></span></label>
+              <span class="muted small" id="tBgState"></span></div>
+            <div class="tgrid">
+              <label>Background style<select id="tBgStyle">
+                <option value="none">None</option><option value="solid">Solid</option>
+                <option value="transparent">Transparent</option><option value="rounded">Rounded</option>
+                <option value="highlight">Highlight Box</option><option value="word">Word-by-Word Highlight</option>
+              </select></label>
+              <label class="tbgdep">Background colour<input type="color" id="tBg"></label>
+              <label class="tbgdep">Opacity<input type="range" id="tBgOp" min="0" max="100" step="5"><b id="tBgOpV"></b></label>
+              <label class="tbgdep">Padding left / right<input type="range" id="tPadX" min="0" max="120" step="1"><b id="tPadXV"></b></label>
+              <label class="tbgdep">Padding top / bottom<input type="range" id="tPadY" min="0" max="120" step="1"><b id="tPadYV"></b></label>
+              <label class="tbgdep">Corner radius<input type="range" id="tRadius" min="0" max="80" step="1"><b id="tRadiusV"></b></label>
+              <label class="tick tbgdep" title="On: the box fits around the text (+ padding). Off: your own width / height - the font size never changes it."><input type="checkbox" id="tBgFit"> Auto Fit</label>
+              <label class="tbgdep">Width (px)<input type="number" id="tBgW" min="20" max="1080" step="1"></label>
+              <label class="tbgdep">Height (px)<input type="number" id="tBgH" min="10" max="1920" step="1"></label>
+              <label class="tbgdep">Box position X<input type="range" id="tBgDx" min="-300" max="300" step="1"><b id="tBgDxV"></b></label>
+              <label class="tbgdep">Box position Y<input type="range" id="tBgDy" min="-300" max="300" step="1"><b id="tBgDyV"></b></label>
+              <label class="tbgdep">Border colour<input type="color" id="tBordC"></label>
+              <label class="tbgdep">Border thickness<input type="range" id="tBordW" min="0" max="20" step="1"><b id="tBordWV"></b></label>
+            </div>
+          </details>
+          <details class="tsec" id="tsAnim" open>
+            <summary data-ic="animation">Animation &amp; Timing</summary>
+            <div class="tgrid">
+              <label>Animation<select id="tAnim">
+                <option value="">Look default</option><option value="none">None</option><option value="pop">Pop</option>
+                <option value="fade_in">Fade In</option><option value="fade_out">Fade Out</option><option value="slide_up">Slide Up</option>
+                <option value="slide_down">Slide Down</option><option value="bounce">Bounce</option><option value="typewriter">Typewriter</option>
+              </select></label>
+              <label>Speed<span class="row tspeed"><button data-ms="600" title="600 ms">Slow</button><button data-ms="300" title="300 ms">Normal</button><button data-ms="150" title="150 ms">Fast</button></span></label>
+              <label>Duration<input type="range" id="tAnimMs" min="50" max="3000" step="10"><b id="tAnimMsV"></b></label>
+              <label>Starts after<input type="range" id="tAnimDelay" min="0" max="3000" step="50"><b id="tAnimDelayV"></b></label>
+            </div>
+            <div class="tgrid ttime" id="tTimeEl">
+              <label>Appears at<span class="row tnow"><input type="number" id="tIn" min="0" step="0.1"><button class="ghost small" data-now="tIn" title="Set to the playhead">Now</button></span></label>
+              <label>Disappears at<span class="row tnow"><input type="number" id="tOut2" min="0" step="0.1"><button class="ghost small" data-now="tOut2" title="Set to the playhead">Now</button></span></label>
+            </div>
+            <div class="tgrid ttime" id="tTimeCap">
+              <label>Caption timing<input type="range" id="tShift" min="-1.5" max="1.5" step="0.05"><b id="tShiftV"></b></label>
+              <label>Stay longer<input type="range" id="tExtend" min="0" max="2" step="0.05"><b id="tExtendV"></b></label>
+            </div>
+            <div class="row"><button id="tAnimPrev" class="small" data-ic="play" title="Play this text's animation on the video">Preview animation</button><span class="muted small" id="tAnimInfo"></span></div>
+          </details>
+          <div class="row">
+            <button id="tResetPos" class="ghost" data-ic="move">Reset position</button><button id="tResetStyle" class="ghost" data-ic="reset">Reset style</button>
+            <button id="tCheck" title="A still from the real renderer with these settings" data-ic="preview">Check real render</button>
+          </div>
+          <div class="row tapply">
+            <span class="muted small">Every change is saved for this clip by itself.</span>
+            <button id="tSaveDef" class="ghost small" data-ic="save" title="New clips (live + finished videos) get these settings">Save as default</button>
+            <button id="tApplySel" class="ghost small" data-ic="apply" title="Give other clips these settings (they are re-rendered)">Apply to selected clips…</button>
+            <button id="tResetDef" class="ghost small" data-ic="reset" title="This clip back to the default settings">Reset to default</button>
+          </div>
+          <div class="tpickbox hidden" id="tPick" role="dialog" aria-label="Apply to selected clips">
+            <div class="row"><b>Apply to which clips?</b><span class="muted small" id="tPickN"></span>
+              <button class="ghost small" id="tPickAll">Select All</button><button class="ghost small" id="tPickNone">Deselect All</button></div>
+            <div class="tpicklist" id="tPickList"></div>
+            <div class="row"><button class="primary small" id="tPickGo">Apply + re-render</button><button class="ghost small" id="tPickClose">Cancel</button></div>
+          </div>
+          <div class="muted small" id="tNote">Press <b>Save + re-render</b> to burn it into the video.</div>
+        </details>
+          </div>
+          <div id="edCam">
+            <div class="row undobar"><button class="ghost small" data-undo="cam" title="Undo (Ctrl+Z)" data-ic="cam-undo">Undo</button><button class="ghost small" data-redo="cam" title="Redo (Ctrl+Y)" data-ic="cam-redo">Redo</button></div>
+        <details id="cam" class="cam">
+          <summary><span data-ic="cam-camera-crop">Camera / crop</span> <span class="muted small" id="camInfo"></span></summary>
+          <div class="row camhead">
+            <span class="muted small">Reframe, crop and track the action</span>
+            <select id="camPresetSel" title="Your saved camera presets (recently used first)"><option value="">My presets…</option></select>
+            <button id="camPresetLoad" class="ghost small" data-ic="cam-preset" title="Use the chosen preset on this clip">Load</button>
+            <input id="camPresetName" placeholder="Preset name" maxlength="40">
+            <button id="camPresetSave" class="ghost small" data-ic="cam-save-preset" title="Save this camera (mode, framing, smart controls) for any clip">Save preset</button>
+            <button id="camPresetDel" class="ghost small" data-ic="delete" title="Delete the chosen preset" disabled>Delete</button>
+            <button id="camReset" class="ghost small" data-ic="cam-reset-camera" title="Back to the Auto camera (Undo brings your framing back)">Reset camera</button>
+          </div>
+          <div class="cammodes" id="camModes" role="radiogroup" aria-label="Camera mode">
+            <button data-mode="auto" role="radio" data-ic="cam-auto-ai" title="Auto (AI): picks the best camera for the clip"><b>Auto (AI)</b><small>Picks the best camera for the clip</small></button>
+            <button data-mode="action" role="radio" data-ic="cam-action-focus" title="Action Focus: follows the main action"><b>Action Focus</b><small>Follows the main action</small></button>
+            <button data-mode="face" role="radio" data-ic="cam-face-track" title="Face Track: keeps the main face in frame"><b>Face Track</b><small>Keeps the main face in frame</small></button>
+            <button data-mode="multi" role="radio" data-ic="cam-multi-subject" title="Multi-Subject: keeps the people who interact in frame"><b>Multi-Subject</b><small>Keeps people who interact</small></button>
+            <button data-mode="manual" role="radio" data-ic="cam-manual-crop" title="Manual: you frame it (drag, zoom, numbers, keyframes)"><b>Manual</b><small>You frame it</small></button>
+            <button data-mode="facecam" role="radio" data-ic="facecam" title="Facecam split: your face and the gameplay in two frames"><b>Facecam split</b><small>Face + gameplay frames</small></button>
+          </div>
+          <div class="row">
+            <select id="camMode" title="Camera mode" hidden>
+              <option value="auto">Auto</option><option value="action">Action focus</option><option value="face">Face track</option>
+              <option value="multi">Multi-subject</option><option value="cinematic">Cinematic</option><option value="manual">Manual (you drag the box)</option>
+              <option value="facecam">Facecam + gameplay (2 frames)</option>
+            </select>
+            <select id="camFcPos" title="Where your face goes in the Short">
+              <option value="top">Face on top, gameplay below</option><option value="bottom">Gameplay on top, face below</option>
+            </select>
+            <select id="camPrio" title="Who matters most">
+              <option value="auto">Priority: auto</option><option value="player">My character</option>
+              <option value="others">Other characters</option><option value="faces">Faces / talking</option><option value="vehicles">Vehicles</option>
+            </select>
+            <span class="muted small" id="camModeNote"></span>
+          </div>
+          <label class="tick" id="fcDefaultRow"><input type="checkbox" id="fcDefault"> Use this facecam layout for all clips from now on (new clips + re-renders that have no facecam choice of their own)</label>
+          <div class="camgrid2">
+            <section class="camcard">
+              <h4 data-ic="cam-ratio-9-16">Aspect ratio (output)</h4>
+              <div class="camasp" role="radiogroup" aria-label="Aspect ratio">
+                <button data-asp="9:16" role="radio" data-ic="cam-ratio-9-16" title="9:16 - Shorts / Reels"><b>9:16</b><small>Shorts / Reels</small></button>
+                <button data-asp="16:9" role="radio" data-ic="cam-ratio-16-9" title="16:9 - YouTube"><b>16:9</b><small>YouTube</small></button>
+                <button data-asp="1:1" role="radio" data-ic="cam-ratio-1-1" title="1:1 - Square"><b>1:1</b><small>Square</small></button>
+                <button data-asp="4:5" role="radio" data-ic="cam-ratio-4-5" title="4:5 - Instagram feed"><b>4:5</b><small>Instagram feed</small></button>
+                <button data-asp="custom" role="radio" data-ic="cam-ratio-custom" title="Your own ratio (width : height)"><b>Custom</b><small id="camAspCustomL">Your ratio</small></button>
+              </div>
+              <div class="row camaspc hidden" id="camAspC">
+                <input type="number" id="camAspW" min="1" step="1" value="2" aria-label="Ratio width"> : <input type="number" id="camAspH" min="1" step="1" value="3" aria-label="Ratio height">
+                <button id="camAspApply" class="ghost small" data-ic="apply">Use</button><span class="muted small">0.4 to 2.5 (width / height)</span>
+              </div>
+            </section>
+            <section class="camcard">
+              <h4 data-ic="cam-preset">Reframe presets</h4>
+              <div class="camref" id="camRef">
+                <button data-ref="closeup" title="Close-up: zoomed in 1.8x" aria-label="Close-up framing"><canvas width="54" height="96"></canvas><small data-ic="cam-close-up">Close-up</small></button>
+                <button data-ref="medium" title="Medium: zoomed in 1.25x" aria-label="Medium framing"><canvas width="54" height="96"></canvas><small data-ic="cam-medium-shot">Medium</small></button>
+                <button data-ref="wide" title="Wide: more of the scene" aria-label="Wide framing"><canvas width="54" height="96"></canvas><small data-ic="cam-wide-shot">Wide</small></button>
+                <button data-ref="cinematic" title="Cinematic: a 2.39:1 band, whole width" aria-label="Cinematic framing"><canvas width="54" height="96"></canvas><small data-ic="cam-cinematic">Cinematic</small></button>
+                <button data-ref="gameplay" title="Gameplay: the whole picture over a blurred copy" aria-label="Gameplay framing"><canvas width="54" height="96"></canvas><small data-ic="cam-gameplay-frame">Gameplay</small></button>
+              </div>
+            </section>
+          </div>
+          <div class="muted small" id="camDragHint"></div>
+          <div class="camwrap" id="camWrap">
+            <div id="camDrag" class="dragpic"><img id="camPic" alt=""><video id="camVid" playsinline preload="auto"></video><div id="camBox" class="dbox"><span>Short</span>
+              <i class="rh" data-d="nw"></i><i class="rh" data-d="n"></i><i class="rh" data-d="ne"></i><i class="rh" data-d="e"></i>
+              <i class="rh" data-d="se"></i><i class="rh" data-d="s"></i><i class="rh" data-d="sw"></i><i class="rh" data-d="w"></i>
+            </div><div id="camFace" class="dbox face"><span>Face</span>
+              <i class="rh" data-d="nw"></i><i class="rh" data-d="n"></i><i class="rh" data-d="ne"></i><i class="rh" data-d="e"></i>
+              <i class="rh" data-d="se"></i><i class="rh" data-d="s"></i><i class="rh" data-d="sw"></i><i class="rh" data-d="w"></i>
+            </div><div class="dmsg" id="camPicMsg">Loading the picture…</div></div>
+            <div class="camlive"><canvas id="camLive" width="270" height="480"></canvas><span id="camLiveTag">Short · live</span></div>
+          </div>
+          <div class="camgrid2">
+            <section class="camcard">
+              <h4 data-ic="cam-position">Camera movement</h4>
+              <div class="camsl"><span data-ic="cam-move-horizontal">Left / right</span><input type="range" id="camX" aria-label="Left / right" min="-0.4" max="0.4" step="0.01"><b id="camXv"></b></div>
+              <div class="camsl"><span data-ic="cam-move-vertical">Up / down</span><input type="range" id="camY" aria-label="Up / down" min="-0.3" max="0.3" step="0.01"><b id="camYv"></b></div>
+              <div class="camsl"><span data-ic="cam-zoom-in">Zoom</span><input type="range" id="camZ" aria-label="Zoom" min="0.6" max="3" step="0.01"><b id="camZv"></b></div>
+              <div class="camsl"><span data-ic="cam-tracking-strength" title="How quickly the camera follows the action">Tracking strength</span><input type="range" id="camS" aria-label="Tracking strength" min="0" max="100" step="5"><b id="camSv"></b></div>
+            </section>
+            <section class="camcard">
+              <h4 data-ic="cam-camera-crop">Crop &amp; frame</h4>
+              <div class="camsl"><span data-ic="cam-resize" title="Frame size, % of the picture height">Scale</span><input type="range" id="cfScale" aria-label="Scale" min="20" max="100" step="1"><b id="cfScaleV"></b></div>
+              <div class="cfgrid">
+                <label title="Left edge of the frame (pixels of the original footage)">X<input type="number" id="cfX" step="1"></label>
+                <label title="Top edge of the frame">Y<input type="number" id="cfY" step="1"></label>
+                <label title="Width of the frame">W<input type="number" id="cfW" step="1" min="16"></label>
+                <label title="Height of the frame">H<input type="number" id="cfH" step="1" min="16"></label>
+              </div>
+              <div class="camsl"><span data-ic="cam-rotate">Rotation</span><input type="range" id="cfRot" aria-label="Rotation" min="-15" max="15" step="0.5"><b id="cfRotV"></b></div>
+              <label class="tick" title="Keep the frame the Short's shape. Unlocked: any shape, shown whole with a blurred copy behind"><input type="checkbox" id="cfLock" checked> <span data-ic="cam-lock-ratio">Lock aspect ratio</span></label>
+              <div class="muted small" id="cfNote"></div>
+            </section>
+          </div>
+          <section class="camcard camsmart">
+            <label class="tick" title="Manual camera: your frame moves just enough to keep the action inside it"><input type="checkbox" id="camSmart"> <b data-ic="cam-smart-reframe">Smart Reframe</b> <span class="muted small">keep the action in your frame</span></label>
+            <label class="tick" title="Off = a quicker, livelier camera"><input type="checkbox" id="camSmooth" checked> <b data-ic="cam-smooth-movement">Smooth Movement</b></label>
+            <label class="tick" title="Keep a margin between the people and the sides of the frame"><input type="checkbox" id="camSafe"> <b data-ic="cam-safe-area">Keep in Safe Area</b></label>
+            <label class="tick" title="FFmpeg deshake in the render (the live preview here does not show it)"><input type="checkbox" id="camStab"> <b data-ic="cam-stabilize">Stabilize</b> <span class="muted small">render only</span></label>
+          </section>
+          <details class="camtl" id="camTl">
+            <summary><span data-ic="cam-camera-timeline">Camera timeline (keyframes)</span> <span class="muted small" id="camTlInfo"></span></summary>
+            <div class="camtlbar" id="camTlBar"><div class="camtlstrip" id="camTlStrip"></div><div class="camtlph" id="camTlPh"></div><div id="camTlKeys"></div></div>
+            <div class="row">
+              <button id="camKeyAdd" class="small" data-ic="cam-add-keyframe" title="A keyframe here: the camera is like this at this moment">Add keyframe</button>
+              <button id="camKeyDel" class="ghost small" data-ic="cam-delete-keyframe" title="Delete the selected keyframe (Delete key)" disabled>Delete keyframe</button>
+              <button id="camKeyPrev" class="ghost small" data-ic="cam-previous-frame" title="Go to the previous keyframe" aria-label="Previous keyframe"></button>
+              <button id="camKeyNext" class="ghost small" data-ic="cam-next-frame" title="Go to the next keyframe" aria-label="Next keyframe"></button>
+              <button id="camKeyClear" class="ghost small" title="Remove all keyframes">Clear all</button>
+              <span class="muted small">Click a diamond to go there, drag it to move it in time. Between keyframes the camera moves smoothly.</span>
+            </div>
+          </details>
+          <div class="row"><span class="muted small" id="camNote"></span><button id="camShotsBtn" class="ghost small" data-ic="preview" title="Pictures of the camera from the server (same planner as the render)">Check frames</button></div>
+          <div id="camShots" class="camshots"></div>
+        </details>
+          </div>
+          <!-- the old Facecam tab: removed (it is in Camera / crop now). Kept hidden: it holds the facecam setting the Camera tab uses -->
+          <div id="edFace" hidden>
+            <div class="row"><select id="fcPos">
+              <option value="off">No facecam split (gameplay only)</option>
+              <option value="top">Face on top, gameplay below</option>
+              <option value="bottom">Gameplay on top, face below</option>
+            </select></div>
+            <div class="muted small">Drag the box over your webcam in the picture. Drag the corner to change its size. The gameplay part never shows the webcam corner.</div>
+            <div id="fcDrag" class="dragpic"><img id="fcPic" alt=""><div id="fcBox" class="dbox face"><span>Face</span><i class="hdl"></i></div><div class="dmsg" id="fcPicMsg">Loading the picture…</div></div>
+            <div class="muted small" id="fcNote"></div>
+          </div>
+          <div class="row"><button id="editDone" class="ghost">Close edit</button><span class="muted small">Press <b>Save + re-render</b> to put your changes in the video.</span></div>
+        </div>
+        <label>Captions <span class="muted small">click a word to <select id="wordMode"><option value="edit">fix it</option><option value="start">start the clip there</option><option value="end">end the clip there</option></select></span></label>
+        <div id="words"></div>
+        <label class="noembed">Make public on YouTube</label>
+        <div class="row noembed">
+          <button id="mSched" class="primary">Schedule</button>
+          <button id="mSchedCancel" class="ghost">Cancel schedule</button>
+          <span class="muted small" id="schedInfo"></span>
+        </div>
+        <div class="actions">
+          <button id="rerender" class="primary" title="Enter" data-ic="save">Save + re-render</button>
+          <button id="useVideo" data-ic="apply" title="Back to the Upload page with this video">Use this video</button>
+          <button id="approve" class="ok" title="A" data-ic="apply">Approve</button>
+          <button id="reject" class="bad" title="R" data-ic="cancel">Reject</button>
+          <button id="export" title="E" data-ic="export">Export file</button>
+          <button id="upload" data-ic="upload">Upload</button>
+          <button id="retryAi" data-ic="loop">Try Gemini again</button>
+          <button id="del" class="ghost" data-ic="delete">Delete</button>
+        </div>
+        <div class="muted small" id="mUpload"></div>
+        <div class="muted small keys">Keys: Space play · A approve · R reject · S start here · D end here · E export · ←/→ next clip · Esc close</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="schedPop" class="pop hidden">
+  <div class="popbox">
+    <b>Schedule: make public on YouTube</b>
+    <div class="muted small" id="spTitle"></div>
+    <label>Date</label>
+    <select id="sDay"></select>
+    <label>Time <span class="muted small" id="tzName">(IST)</span></label>
+    <div class="row sched">
+      <select id="sHour" title="Hour"></select><span>:</span>
+      <select id="sMin" title="Minute"></select><span>:</span>
+      <select id="sSec" title="Second"></select>
+      <select id="sAmPm" title="AM / PM"><option>AM</option><option>PM</option></select>
+    </div>
+    <div class="row sched quick">
+      <span class="muted small">Quick:</span>
+      <button data-q="0:12:00">Today 12 PM</button><button data-q="0:18:00">Today 6 PM</button><button data-q="0:21:00">Today 9 PM</button>
+      <button data-q="1:12:00">Tmrw 12 PM</button><button data-q="1:18:00">Tmrw 6 PM</button><button data-q="1:21:00">Tmrw 9 PM</button>
+    </div>
+    <div class="muted small">It uploads as PRIVATE (if not uploaded yet) and YouTube makes it public at this time by itself - the PC can be off.</div>
+    <div class="row" style="margin-top:12px">
+      <button id="spSave" class="primary">Schedule</button>
+      <button id="spClose" class="ghost">Close</button>
+    </div>
+  </div>
+</div>
+<!-- Finished video: paste a link / upload -->
+<div id="linkPop" class="pop hidden">
+  <div class="popbox linkbox">
+    <div class="qtop"><b>Clip a finished video</b><button class="iconbtn" id="linkClose" title="Close">ICON_x</button></div>
+    <div class="muted small">Your finished live stream, a gameplay walkthrough, a podcast or any long recording. The whole video is
+      read from start to end (also multi-hour streams), the best moments become clips in your gallery. Nothing is uploaded by itself.</div>
+    <label>Video link or file on this PC</label>
+    <input id="offSrc" placeholder="https://youtube.com/watch?v=...   https://kick.com/...   or  C:\Videos\stream.mkv" autocomplete="off">
+    <div class="muted small">YouTube, Kick, Twitch and most video sites (public or unlisted videos). The video is downloaded to this PC for clipping.</div>
+    <div class="linkopts">
+      <label>Language<select id="offLang"><option value="auto">Detect by itself (Hindi / English / Hinglish)</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="en">English</option><option value="">Same as Settings</option></select></label>
+      <label>How many clips<span class="offqty" id="offQty" title="Change it on the Dashboard card 'Clip Generation Settings' or in Settings">…</span></label>
+    </div>
+    <label class="tick"><input type="checkbox" id="offAll" checked> Read the whole video with the AI (what is said, not only loud moments)</label>
+    <div class="row" style="margin-top:12px">
+      <button id="offGo" class="primary">ICON_spark Find clips</button>
+      <span class="muted small">or</span>
+      <label class="filebtn">ICON_upload Upload the file<input type="file" id="offFile" accept="video/*,.mkv,.flv,.ts" hidden></label>
+    </div>
+    <div id="upBar" class="xbar hidden"><i></i><span></span></div>
+    <div id="linkErr" class="err"></div>
+  </div>
+</div>
+
+<!-- Processing display (Clip It / finished video) -->
+<div id="proc" class="pop hidden" role="dialog" aria-label="Processing">
+  <div class="popbox procbox">
+    <div class="phead">
+      <div class="pthumb" id="pThumb"></div>
+      <div class="ptitle"><div class="small muted" id="pKind"></div><b id="pTitle"></b>
+        <div><span class="pchip" id="pStatus"></span></div></div>
+      <button class="iconbtn" id="pMin" title="Minimise - keeps working in the background">ICON_minus</button>
+    </div>
+    <div class="pbig"><b id="pPct">0%</b><span id="pStage" class="muted"></span></div>
+    <div class="xbar big" id="pBar"><i></i></div>
+    <div class="small muted pstep" id="pStep"></div>
+    <div class="pdl hidden" id="pDl"></div>
+    <div class="pstats">
+      <div><span class="muted small">Clips found</span><b id="pFound">-</b></div>
+      <div><span class="muted small">Clips made</span><b id="pMade">0</b></div>
+      <div><span class="muted small">Elapsed</span><b id="pTime">0:00</b></div>
+      <div><span class="muted small">Time left</span><b id="pLeft">-</b></div>
+    </div>
+    <ol class="pstages" id="pStages"></ol>
+    <div class="plive hidden" id="pLive"></div>
+    <div class="err" id="pErr"></div>
+    <div class="pdone hidden" id="pDone"></div>
+    <div class="row pacts">
+      <button id="pView" class="primary hidden">ICON_clips View clips</button>
+      <button id="pRetry" class="hidden">ICON_replay Retry</button>
+      <button id="pResume" class="hidden">ICON_replay Resume</button>
+      <button id="pCancel" class="danger hidden">Cancel processing</button>
+      <button id="pClose" class="ghost">Hide</button>
+    </div>
+  </div>
+</div>
+<button id="procMini" class="procmini hidden" title="Show processing"><span class="spin"></span><b id="mPct">0%</b><span id="mStage"></span></button>
+
+<div id="fillPop" class="pop hidden">
+  <div class="popbox">
+    <b>Auto-fill slots</b>
+    <div class="muted small">Your APPROVED clips (best score first) go into the next free slots, one clip per slot. Times in <span class="tzn">IST</span>.</div>
+    <label>Daily slots (comma separated)</label>
+    <input id="fillSlots" placeholder="12:00 PM, 6:00 PM, 9:00 PM">
+    <div class="row" style="margin-top:12px">
+      <button id="fillGo" class="primary">Fill slots</button>
+      <button id="fillClose" class="ghost">Close</button>
+    </div>
+    <div class="small" id="fillResult"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="shared.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
+<script src="process.js"></script>
+<script src="texteditor.js"></script>
+<script src="camedit.js"></script>
+<script src="gencards.js"></script>
+<script src="momentcard.js"></script>
+<script src="gallerysel.js"></script>
+<script src="monitor.js"></script>
+</body>
+</html>

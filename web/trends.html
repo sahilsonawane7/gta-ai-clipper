@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trends · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="analytics.css">
+<link rel="stylesheet" href="trends.css">
+</head>
+<body data-page="trends">
+<header><div class="brand">AI Clipper <span id="handle">Trends</span></div></header>
+<main class="qwrap ca">
+  <div class="cahead">
+    <div><h1>Trends</h1><p class="casub">What is popular, what to make next, and which tips really work on your channel.</p></div>
+    <div class="cactl">
+      <select id="tPlat" aria-label="Platform"><option>YouTube</option></select>
+      <select id="tReg" aria-label="Region (games)"><option value="">All regions</option><option value="in">India</option><option value="us">United States</option><option value="global">Global chart</option></select>
+      <select id="tDays" aria-label="Date range (your channel)"><option value="7">Last 7 Days</option><option value="30" selected>Last 30 Days</option><option value="90">Last 90 Days</option><option value="0">All Time</option></select>
+      <button class="cabtn" id="tRefresh">Refresh</button>
+    </div>
+  </div>
+  <div class="castatus" id="tStatus">Loading…</div>
+  <div id="err" class="caerr" role="alert" hidden></div>
+  <nav class="ttabs" id="tTabs" role="tablist"></nav>
+  <nav class="tsub" id="tSub" aria-label="Part" hidden></nav>
+  <div id="tBody"><div class="caload">Loading…</div></div>
+</main>
+<div id="tip" class="tip" hidden></div>
+<dialog id="dlg" class="tdlg"></dialog>
+<script src="shared.js"></script>
+<script src="trends.js"></script>
+</body>
+</html>

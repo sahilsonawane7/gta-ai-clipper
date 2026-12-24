@@ -1,0 +1,44 @@
+.dl { max-width:920px; } .dl h1 { margin:0 0 4px; } .dlsub { margin:0 0 18px; color:var(--text-secondary); } .dlsub.small { margin-top:22px; font-size:13px; }
+.dlform { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+.dl label { display:grid; gap:6px; font-size:13px; color:var(--text-secondary); } .dlwide { flex:1 1 320px; }
+.dl input, .dl select, #dlGo { min-height:42px; } .dl input, .dl select { width:100%; }
+.dlmsg { min-height:20px; margin:10px 0; } .dlmsg.bad { color:var(--error); }
+.dlhead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#dlList { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+#dlList li { padding:14px 16px; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--bg-card); }
+.dltop { display:flex; gap:14px; align-items:flex-start; justify-content:space-between; } .dlt { min-width:0; }
+.dlt b { display:block; overflow-wrap:anywhere; } .dlt small { display:block; margin-top:4px; font-size:13px; color:var(--text-secondary); overflow-wrap:anywhere; } .dlt small.bad { color:var(--error); }
+.dlb { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; flex:none; } .dlb button { min-height:36px; }
+.dlbar { height:6px; margin-top:12px; border-radius:var(--r-xs); background:var(--bg-hover); overflow:hidden; } .dlbar i { display:block; height:100%; background:var(--accent-primary); transition:width .4s linear; }
+@media (max-width:640px) { .dlform > * { flex:1 1 100%; } .dltop { flex-direction:column; } .dlb { justify-content:flex-start; } }
+@media (prefers-reduced-motion:reduce) { .dlbar i { transition:none; } }
+/* Upload page */
+.uptabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .uptabs button { min-height:42px; } .uptabs button[aria-pressed=true] { border-color:var(--accent-primary); color:var(--accent-primary); font-weight:700; }
+.upform { display:grid; gap:18px; } .upform fieldset { display:grid; gap:14px; border:0; margin:0; padding:0; min-width:0; } .upform [hidden] { display:none !important; }
+.uppick { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; padding-bottom:18px; border-bottom:1px solid var(--border); } .uppick label { flex:1 1 240px; min-width:0; } .uppick button { min-height:42px; } .upnote { flex:1 1 100%; margin:0; overflow-wrap:anywhere; } .upnote:empty { display:none; }
+.upform label > span { display:flex; justify-content:space-between; gap:10px; } .upform em { font-style:normal; } .upform em.bad { color:var(--error); }
+.upform textarea { width:100%; font:inherit; font-size:14px; padding:10px; resize:vertical; min-height:120px; line-height:1.5; }
+.uprow { display:flex; flex-wrap:wrap; gap:14px; } .uprow label { flex:1 1 200px; min-width:0; } .uprow.end { justify-content:flex-end; } .uprow .primary { min-height:42px; }
+.dl label.upcheck { display:flex; align-items:center; gap:10px; min-height:40px; color:var(--text-primary); cursor:pointer; } .dl .upcheck input { width:18px; height:18px; min-height:0; flex:none; } .dl .upcheck span { display:inline; }
+.dlb a { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius-button); color:var(--text-primary); text-decoration:none; font-size:14px; } .dlb a:hover { background:var(--bg-hover); }
+.upedit { display:flex; flex-wrap:wrap; gap:12px; align-items:center; } .upedit button { min-height:42px; } .upedit p { margin:0; flex:1 1 260px; font-size:13px; color:var(--text-secondary); }
+.upsec { padding:0 0 18px; border-bottom:1px solid var(--border); display:grid; gap:12px; min-width:0; } .upsec h2 { margin:0; font-size:17px; } .upsec p { margin:0; font-size:13px; color:var(--text-secondary); }
+.upsec .upplay { position:relative; background:#000; border-radius:var(--radius-card); overflow:hidden; height:min(46vh, 400px); } .upplay video { position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; max-height:none; object-fit:contain; }
+.upseek { display:flex; align-items:center; gap:10px; } .upseek input[type=range] { flex:1 1 auto; min-width:0; min-height:32px; padding:0; } .upseek output { font-variant-numeric:tabular-nums; font-size:13px; white-space:nowrap; }
+#thFile { justify-self:start; min-height:42px; }
+.upbtns { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .upbtns button { min-height:42px; }
+#thList { display:flex; flex-wrap:wrap; gap:10px; list-style:none; margin:0; padding:0; } #thList li { display:grid; gap:6px; justify-items:center; } #thList li:empty { display:none; }
+#thList .thpick { padding:0; height:104px; overflow:hidden; border:2px solid var(--border); border-radius:var(--r-md); background:#000; } #thList .thpick img { height:100%; width:auto; display:block; } #thList .thpick[aria-pressed=true] { border-color:var(--accent-primary); } #thList .thnone { width:104px; padding:8px; white-space:normal; font-size:13px; background:var(--bg-hover); color:var(--text-primary); }
+#thList a { font-size:13px; color:var(--text-secondary); }
+#edFrame { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:80; background:var(--bg-main); }
+/* Upload page steps: numbered by CSS, hidden sections are skipped so the numbers always run 1, 2, 3 */
+.upform { counter-reset:upstep; }
+.upstep { counter-increment:upstep; flex:1 1 100%; display:flex; align-items:center; gap:10px; margin:0; font-size:17px; }
+.upstep::before { content:counter(upstep); flex:none; display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1px solid var(--border); background:var(--bg-hover); color:var(--accent-primary); font-size:13px; font-weight:700; }
+.upstep small { font-size:13px; font-weight:400; color:var(--text-muted); }
+.upor { align-self:center; padding-top:20px; color:var(--text-muted); font-size:13px; }
+#thList:empty, #thMsg:empty { display:none; }
+/* the two Upload modes as one segmented control (same joined-group pattern as the clip cards) */
+.uptabs { display:inline-flex; gap:0; padding:3px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--bg-elevated); }
+.uptabs button { border:0; border-radius:var(--r-sm); background:transparent; color:var(--text-secondary); }
+.uptabs button[aria-pressed=true] { background:var(--select-bg); color:var(--accent-primary); }

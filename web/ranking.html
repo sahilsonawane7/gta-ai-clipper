@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ranking.css">
+</head>
+<body data-page="ranking">
+<header><div class="brand">AI Clipper <span id="handle">Ranking</span></div></header>
+<main class="qwrap rk">
+  <h1>Ranking video</h1>
+  <p class="rksub">A countdown made from your own clips. Pick a topic, check the list, make the video.</p>
+  <form class="card rkform" id="rkForm">
+    <label class="rkwide">What is it about?<input id="rkTopic" maxlength="80" placeholder="funniest moments" required></label>
+    <label>Places<select id="rkCount"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+    <label>Game<select id="rkGame"><option value="">All games</option></select></label>
+    <button class="primary" id="rkFind">Find clips</button>
+  </form>
+  <div class="rkhints" id="rkHints" aria-label="Ideas"></div>
+  <p class="rkmsg" id="rkMsg" role="status" aria-live="polite"></p>
+  <section class="card" id="rkPlan" hidden>
+    <label class="rkwide">Title on the video<input id="rkHead" maxlength="44"></label>
+    <ol id="rkList"></ol>
+    <div class="rkrow"><select id="rkAdd" aria-label="Add another clip"></select><button class="ghost" id="rkAddB" type="button">Add clip</button>
+      <span class="rkgrow muted" id="rkTotal"></span><button class="primary" id="rkMake" type="button">Make the video</button></div>
+  </section>
+  <section id="rkMade"></section>
+</main>
+<script src="shared.js"></script>
+<script src="ranking.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# A "look" = font, colours and zoom. Copy a file to make your own. Colours are #RRGGBB.
+name = "Classic"
+font = "Impact"
+font_size = 96
+text_color = "#FFFFFF"
+highlight_color = "#FFE02E"   # the word being spoken
+outline_color = "#000000"
+outline = 7
+shadow = 3
+uppercase = true
+highlight_scale = 112         # spoken word a little bigger (100 = same size)
+zoom = 1.55                   # how much the gameplay is zoomed in (no-facecam layout)
+blur = 22                     # background blur
+hook_color = "#FFE02E"

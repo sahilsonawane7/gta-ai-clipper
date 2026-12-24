@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="settings">
+<header>
+  <div class="brand">AI Clipper <span id="handle">Settings</span></div>
+</header>
+
+<div class="setwrap">
+  <aside class="setnav" id="setNav"></aside>
+  <main class="setmain">
+    <div class="sethead">
+      <h1 id="catTitle">Settings</h1>
+      <button id="resetCat" class="ghost" title="Put this page back to the default values">Reset to defaults</button>
+    </div>
+    <div id="restartBar" class="banner hidden"></div>
+    <div id="catBody" class="setbody"><div class="muted">Loading…</div></div>
+  </main>
+</div>
+
+<div class="savebar hidden" id="saveBar">
+  <span id="dirtyText">Unsaved changes</span>
+  <button id="discard" class="ghost">Discard</button>
+  <button id="saveBtn" class="primary">Save Changes</button>
+</div>
+<div id="toast"></div>
+<script src="shared.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

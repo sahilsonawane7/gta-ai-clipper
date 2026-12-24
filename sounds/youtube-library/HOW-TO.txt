@@ -1,0 +1,15 @@
+YouTube Audio Library -> AI Clipper
+====================================
+1. Open YouTube Studio > Audio Library (studio.youtube.com, left menu "Audio Library").
+2. Download songs you like (the download arrow on each track).
+3. Put them in the folder that fits the mood:
+     music\funny  music\happy  music\dramatic  music\dark  music\action  music\chill
+   (or straight into music\ if it fits anything)
+4. Sound effects (the "Sound effects" tab) go into effects\<kind>:
+     boom whoosh ding fail scratch pop bonk riser dramatic
+5. If the track says "Attribution required": make a .txt file with the SAME name as the song
+   and paste the credit text into it. It is added to the video description automatically.
+
+Only put files from the YouTube Audio Library (or other music you are allowed to use) here.
+The clipper picks a song that fits the clip's mood, keeps it quiet under the game / your voice,
+and does not repeat the same song until others were used.

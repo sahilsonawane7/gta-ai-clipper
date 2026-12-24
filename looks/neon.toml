@@ -1,0 +1,13 @@
+name = "Neon"
+font = "Arial Black"
+font_size = 84
+text_color = "#FFFFFF"
+highlight_color = "#39FF88"
+outline_color = "#0A0A0A"
+outline = 6
+shadow = 0
+uppercase = true
+highlight_scale = 115
+zoom = 1.50
+blur = 26
+hook_color = "#39FF88"

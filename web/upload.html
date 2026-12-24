@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="downloads.css">
+</head>
+<body data-page="upload">
+<header><div class="brand">AI Clipper <span id="handle">Upload</span></div></header>
+<main class="qwrap dl">
+  <h1>YouTube</h1>
+  <p class="dlsub">Upload a video with your own title and description, or change one that is already on your channel.</p>
+  <div class="uptabs" role="group" aria-label="What do you want to do?">
+    <button type="button" data-m="new" aria-pressed="true">Upload a new video</button><button type="button" data-m="old" aria-pressed="false">Change a video on my channel</button>
+  </div>
+  <form class="card upform" id="upForm" novalidate>
+    <div id="upNew" class="uppick">
+      <h2 class="upstep">Pick the video</h2>
+      <input type="file" id="upFile" accept="video/*,.mkv,.flv,.ts" hidden>
+      <button type="button" id="upPick" data-ic="folder">Choose a video from this PC</button>
+      <span class="upor" aria-hidden="true">or</span>
+      <label>A video from the app<select id="upDl"><option value="">Choose…</option></select></label>
+      <p id="upChosen" class="upnote" aria-live="polite">No video chosen yet.</p>
+      <p id="upKind" class="upnote" aria-live="polite"></p>
+    </div>
+    <div id="upOld" class="uppick" hidden>
+      <h2 class="upstep">Pick your video</h2>
+      <label>Your latest videos<select id="upMine"><option value="">Loading…</option></select></label>
+      <label>or paste the video link<input id="upLink" type="text" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…"></label>
+      <button type="button" id="upRead">Load its text</button>
+      <p class="upnote">Here you change the text, visibility and thumbnail. YouTube does not let anyone replace the video itself: to edit the picture or sound, use Upload a new video.</p>
+    </div>
+    <section id="upEditL" class="upsec" aria-labelledby="edH">
+      <h2 id="edH" class="upstep">Edit <small>optional</small></h2>
+      <div class="upedit">
+        <button type="button" id="upEdit" data-ic="layers">Edit video</button><button type="button" id="upOrig" class="ghost" hidden>Use the original instead</button>
+        <p id="upEditT">Trim, captions, text, camera, crop, music and fades. Your original file is never changed.</p>
+      </div>
+    </section>
+    <section id="upThumb" class="upsec" aria-labelledby="thH" hidden>
+      <h2 id="thH" class="upstep">Thumbnail <small>optional</small></h2>
+      <p id="thHelp">Stop the video on a good moment and take a screenshot.</p>
+      <div id="thTool" hidden>
+        <div class="upplay"><video id="thVid" playsinline muted preload="auto"></video></div>
+        <div class="upseek"><input type="range" id="thSeek" min="0" max="1" step="0.01" value="0" aria-label="Moment in the video"><output id="thTime">0:00.00</output></div>
+        <div class="upbtns"><button type="button" id="thPlay" class="ghost" data-ic="play">Play</button><button type="button" id="thPrev" class="ghost" data-ic="prev-frame" title="One frame back"></button><button type="button" id="thNext" class="ghost" data-ic="next-frame" title="One frame forward"></button><button type="button" id="thShot" class="primary" data-ic="camera-crop">Take screenshot</button></div>
+      </div>
+      <button type="button" id="thFile" data-ic="folder" hidden>Choose the video from this PC</button>
+      <ul id="thList" aria-label="Your thumbnail"></ul>
+      <p id="thMsg" role="status" aria-live="polite"></p>
+    </section>
+    <fieldset id="upFields">
+      <h2 class="upstep">Title and details</h2>
+      <label><span>Title <em id="upTn">0 / 100</em></span><input id="upTitle" autocomplete="off"></label>
+      <label><span>Description</span><textarea id="upDesc" rows="8"></textarea></label>
+      <label><span>Tags, separated by commas</span><input id="upTags" autocomplete="off"></label>
+      <div class="uprow">
+        <label>Category<select id="upCat"></select></label>
+        <label>Who can see it<select id="upPv"><option value="private">Private (only you)</option><option value="unlisted">Unlisted (people with the link)</option><option value="public">Public (everyone)</option><option value="schedule">Public at a set time</option></select></label>
+        <label id="upWhenL" hidden>Goes public at<input id="upWhen" type="datetime-local"></label>
+      </div>
+      <label class="upcheck" id="upOwnL" hidden><input type="checkbox" id="upOwn"><span>I made this video, or I have permission to upload it</span></label>
+      <div class="uprow end"><button class="primary" id="upGo">Upload to YouTube</button></div>
+    </fieldset>
+  </form>
+  <p class="dlmsg" id="dlMsg" role="status" aria-live="polite"></p>
+  <div class="dlhead"><h2>Your uploads from this page</h2></div>
+  <ul id="dlList"></ul>
+</main>
+<script src="shared.js"></script>
+<script src="upload.js"></script>
+</body>
+</html>

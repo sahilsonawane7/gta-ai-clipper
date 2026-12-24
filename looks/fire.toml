@@ -1,0 +1,13 @@
+name = "Fire"
+font = "Segoe UI Black"
+font_size = 90
+text_color = "#FFFFFF"
+highlight_color = "#FF3B3B"
+outline_color = "#000000"
+outline = 7
+shadow = 4
+uppercase = true
+highlight_scale = 118
+zoom = 1.60
+blur = 18
+hook_color = "#FF3B3B"

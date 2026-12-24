@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moments · AI Clipper</title>
+<link rel="icon" type="image/svg+xml" href="/icons/drekquel-app-icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="moments">
+<header>
+  <div class="brand">AI Clipper <span id="handle">Moments</span></div>
+</header>
+
+<main class="qwrap mwrap">
+  <div class="mhead">
+    <div><h1>Moments review</h1>
+      <div class="muted small" id="mStatus">…</div></div>
+    <div class="row"><a class="btn ghost" href="/settings.html#moments">Detection settings</a><a class="btn ghost" href="/">Dashboard</a></div>
+  </div>
+  <div class="tabs mtabs" id="mTabs" role="tablist">
+    <label><input type="radio" name="mf" value="waiting" checked><span>Waiting for approval <i class="tcount" id="nWait"></i></span></label>
+    <label><input type="radio" name="mf" value="all"><span>All moments</span></label>
+    <label><input type="radio" name="mf" value="clips"><span>Made into clips</span></label>
+    <label><input type="radio" name="mf" value="filtered"><span>Filtered out</span></label>
+    <label><input type="radio" name="mf" value="rejected"><span>Rejected moments <i class="tcount" id="nRej"></i></span></label>
+  </div>
+  <div class="row rjbar hidden" id="rjBar">
+    <span class="muted small" id="rjInfo"></span>
+    <label>Sort <select id="rjSort" aria-label="Sort rejected moments"><option value="new">Newest rejected</option><option value="old">Oldest rejected</option><option value="soon">Deleted soonest</option><option value="score">Highest score</option><option value="cat">Category</option></select></label>
+    <label>Category <select id="rjCat" aria-label="Filter by category"><option value="">All categories</option></select></label>
+  </div>
+  <div class="card rkpanel hidden" id="rkPanel">
+    <div class="phead"><b>Pick by rank - only the moments you choose are made into clips</b><span class="muted small" id="rkNote"></span></div>
+    <div class="row rkrow">
+      <label>Video <select id="rkGroup" aria-label="Which video"></select></label>
+      <label>Ranks <input id="rkRanks" placeholder="e.g. 1-5, 8" aria-label="Ranks to select, for example 1-5, 8"></label>
+      <button class="ghost small" id="rkAdd">Select ranks</button>
+      <button class="ghost small" id="rkAll">Select All</button><button class="ghost small" id="rkNone">Deselect All</button>
+      <b id="rkCount">0 selected</b>
+      <button class="primary" id="rkGo" disabled>Generate selected</button>
+    </div>
+    <div class="muted small" id="rkMsg" aria-live="polite"></div>
+    <table class="rktable"><thead><tr><th></th><th>Rank</th><th>Score</th><th>Confidence</th><th>At</th><th>Length</th><th>Category</th><th>Title / why</th></tr></thead><tbody id="rkBody"></tbody></table>
+  </div>
+  <div id="mList" class="mlist"><div class="muted">Loading…</div></div>
+</main>
+<div id="toast"></div>
+<script src="shared.js"></script>
+<script src="moments.js"></script>
+<script src="rankpick.js"></script>
+</body>
+</html>
